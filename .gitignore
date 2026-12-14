@@ -1,0 +1,6 @@
+dist/
+sdk/
+.cache/
+*.tmp
+.DS_Store
+Thumbs.db
