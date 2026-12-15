@@ -9,7 +9,7 @@
     "xpelch"
   ],
   "repository": "https://github.com/xpelch/gen3-mods",
-  "commit": "da323b7c713e1e8a0156f5c32033a3c345e63028",
+  "commit": "25b4a9e48d3977e6b9a712a0e8048f9b7d24d10b",
   "subdir": "mods/firered-deluxe",
   "requires": [
     "gen4-mechanics",
