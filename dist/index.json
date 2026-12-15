@@ -46,11 +46,11 @@
     },
     {
       "id": "gen4-mechanics",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "Gen 4+ Mechanics",
-      "description": "Reusable Gen 4+ battle mechanics and modern QoL foundation: Physical/Special split, Fairy type, modern Steel chart, 109 Gen 4+ & Fairy moves with declarative animations, 49 authentic Gen 4+ abilities, and declarative gameplay_rules QoL & modern UI cues.",
+      "description": "Reusable Gen 4+ battle mechanics and modern QoL foundation: Physical/Special split, Fairy type, modern Steel chart, 109 Gen 4+ & Fairy moves with EN/FR descriptions and declarative animations, 49 authentic Gen 4+ abilities with EN/FR descriptions, and declarative gameplay_rules QoL & modern UI cues.",
       "repository": "https://github.com/xpelch/gen3-mods",
-      "commit": "25b4a9e48d3977e6b9a712a0e8048f9b7d24d10b",
+      "commit": "9165696b8883ff2ae8b10e00502b1777358efad6",
       "subdir": "mods/gen4-mechanics",
       "requires": [],
       "engine_min": "0.1.0",
@@ -61,7 +61,7 @@
         "qol",
         "physical-special-split"
       ],
-      "sha256": "63cfdb9ddbac52bd09d82c420af41a1b62f9e372f783eb2469fc846cdfafe82a"
+      "sha256": "8b7ad4164f4367b86672db89c98533d1f9855286a7e21944e1b70bf07111733c"
     }
   ]
 }
