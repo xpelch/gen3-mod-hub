@@ -1,0 +1,34 @@
+name: Validate Hub
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate hub manifests and policy
+        run: python scripts/validate_hub.py
+
+      - name: Run hub unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Build deterministic index.json
+        run: python scripts/build_index.py --output dist/index.json
+
+      - name: Upload built index artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen3-mod-hub-index
+          path: dist/index.json
+          if-no-files-found: error
