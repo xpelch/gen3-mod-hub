@@ -266,12 +266,15 @@ class HubValidationTests(unittest.TestCase):
             self.assertEqual(bytes_a, bytes_b)
 
             index_data = json.loads(bytes_a.decode("utf-8"))
-            self.assertEqual(index_data["schema_version"], 1)
+            self.assertEqual(index_data["format"], "gen3-mod-hub-index")
+            self.assertEqual(index_data["format_version"], 1)
             self.assertEqual([entry["id"] for entry in index_data["mods"]], [
                 "alpha-core",
                 "zeta-pack",
             ])
             self.assertNotIn("$schema", index_data["mods"][1])
+            self.assertNotIn("schema_version", index_data["mods"][1])
+            self.assertNotIn("authors", index_data["mods"][1])
 
     def test_schema_file_matches_required_fields(self) -> None:
         schema_path = Path(__file__).resolve().parent.parent / "schemas" / "hub-mod.v1.schema.json"

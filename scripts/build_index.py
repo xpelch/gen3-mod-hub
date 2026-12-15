@@ -16,10 +16,14 @@ from scripts.validate_hub import (
 )
 
 
+INDEX_FORMAT = "gen3-mod-hub-index"
+
+
 def render_index_json(manifests: tuple[HubManifest, ...]) -> str:
     sorted_manifests = sorted(manifests, key=lambda manifest: manifest.mod_id)
     payload = {
-        "schema_version": SCHEMA_VERSION,
+        "format": INDEX_FORMAT,
+        "format_version": SCHEMA_VERSION,
         "mods": [manifest.to_index_dict() for manifest in sorted_manifests],
     }
     return json.dumps(payload, indent=2, ensure_ascii=True) + "\n"

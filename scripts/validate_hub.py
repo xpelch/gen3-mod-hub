@@ -109,16 +109,14 @@ class HubManifest:
 
     def to_index_dict(self) -> dict[str, object]:
         payload: dict[str, object] = {
-            "schema_version": self.schema_version,
             "id": self.mod_id,
             "version": self.version,
             "name": self.name,
             "description": self.description,
-            "authors": list(self.authors),
             "repository": self.repository,
             "commit": self.commit,
         }
-        if self.subdir is not None:
+        if self.subdir is not None and self.subdir != ".":
             payload["subdir"] = self.subdir
         payload["requires"] = list(self.requires)
         payload["engine_min"] = self.engine_min
