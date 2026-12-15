@@ -1,0 +1,67 @@
+{
+  "format": "gen3-mod-hub-index",
+  "format_version": 1,
+  "mods": [
+    {
+      "id": "firered-deluxe",
+      "version": "1.0.0",
+      "name": "FireRed Deluxe",
+      "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams.",
+      "repository": "https://github.com/xpelch/gen3-mods",
+      "commit": "25b4a9e48d3977e6b9a712a0e8048f9b7d24d10b",
+      "subdir": "mods/firered-deluxe",
+      "requires": [
+        "gen4-mechanics",
+        "gen4-crossgen-evos"
+      ],
+      "engine_min": "0.1.0",
+      "tags": [
+        "campaign",
+        "rebalance",
+        "deluxe",
+        "firered",
+        "gen4"
+      ],
+      "sha256": "92e05a99342af833f91ea9d31d58f29b14bd644ac2fa4cdc1685263844314c79"
+    },
+    {
+      "id": "gen4-crossgen-evos",
+      "version": "1.0.0",
+      "name": "Gen 4 Cross-Gen Evolutions",
+      "description": "Adds all 19 Kanto/Johto Gen 4 cross-gen evolutions (Electivire, Magmortar, Rhyperior, Magnezone, Tangrowth, Lickilicky, Porygon-Z, Leafeon, Glaceon, Weavile, Honchkrow, Mismagius, Togekiss, Gliscor, Mamoswine, Yanmega, Ambipom, Gallade, Froslass), 11 evolution items including Link Cord, and solo-friendly trade evolution replacements.",
+      "repository": "https://github.com/xpelch/gen3-mods",
+      "commit": "25b4a9e48d3977e6b9a712a0e8048f9b7d24d10b",
+      "subdir": "mods/gen4-crossgen-evos",
+      "requires": [
+        "gen4-mechanics"
+      ],
+      "engine_min": "0.1.0",
+      "tags": [
+        "species",
+        "evolutions",
+        "gen4",
+        "cross-gen"
+      ],
+      "sha256": "c3131c0f4a2f0d81f126d96e5e74847a55a33493bfca44e3762be228a6409e3f"
+    },
+    {
+      "id": "gen4-mechanics",
+      "version": "1.0.0",
+      "name": "Gen 4+ Mechanics",
+      "description": "Reusable Gen 4+ battle mechanics and modern QoL foundation: Physical/Special split, Fairy type, modern Steel chart, 109 Gen 4+ & Fairy moves with declarative animations, 49 authentic Gen 4+ abilities, and declarative gameplay_rules QoL & modern UI cues.",
+      "repository": "https://github.com/xpelch/gen3-mods",
+      "commit": "25b4a9e48d3977e6b9a712a0e8048f9b7d24d10b",
+      "subdir": "mods/gen4-mechanics",
+      "requires": [],
+      "engine_min": "0.1.0",
+      "tags": [
+        "mechanics",
+        "gen4",
+        "fairy",
+        "qol",
+        "physical-special-split"
+      ],
+      "sha256": "63cfdb9ddbac52bd09d82c420af41a1b62f9e372f783eb2469fc846cdfafe82a"
+    }
+  ]
+}
