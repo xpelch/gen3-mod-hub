@@ -1,0 +1,25 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "gen4-crossgen-evos",
+  "version": "1.0.0",
+  "name": "Gen 4 Cross-Gen Evolutions",
+  "description": "Adds all 19 Kanto/Johto Gen 4 cross-gen evolutions (Electivire, Magmortar, Rhyperior, Magnezone, Tangrowth, Lickilicky, Porygon-Z, Leafeon, Glaceon, Weavile, Honchkrow, Mismagius, Togekiss, Gliscor, Mamoswine, Yanmega, Ambipom, Gallade, Froslass), 11 evolution items including Link Cord, and solo-friendly trade evolution replacements.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/gen3-mods",
+  "commit": "da323b7c713e1e8a0156f5c32033a3c345e63028",
+  "subdir": "mods/gen4-crossgen-evos",
+  "requires": [
+    "gen4-mechanics"
+  ],
+  "engine_min": "0.1.0",
+  "tags": [
+    "species",
+    "evolutions",
+    "gen4",
+    "cross-gen"
+  ],
+  "sha256": "daacc3e0e72e6f635dec6eded69b0e21a45d7f3da4b7d8ca32c8f1807005d844"
+}

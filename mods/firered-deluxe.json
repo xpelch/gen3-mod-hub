@@ -1,0 +1,27 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "firered-deluxe",
+  "version": "1.0.0",
+  "name": "FireRed Deluxe",
+  "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/gen3-mods",
+  "commit": "da323b7c713e1e8a0156f5c32033a3c345e63028",
+  "subdir": "mods/firered-deluxe",
+  "requires": [
+    "gen4-mechanics",
+    "gen4-crossgen-evos"
+  ],
+  "engine_min": "0.1.0",
+  "tags": [
+    "campaign",
+    "rebalance",
+    "deluxe",
+    "firered",
+    "gen4"
+  ],
+  "sha256": "92e05a99342af833f91ea9d31d58f29b14bd644ac2fa4cdc1685263844314c79"
+}
