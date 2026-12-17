@@ -31,3 +31,48 @@ Enable the local pre-commit hook:
 ```bash
 git config core.hooksPath .githooks
 ```
+
+## Verify a release against reviewed Git objects
+
+`validate_hub.py` and `build_index.py` check the catalog offline. A successful
+build or CI artifact **does not approve a release** or prove that the pointers
+match their sources. Before publishing, run the trusted verifier with Git on
+`PATH` and a separate output path:
+
+```bash
+python scripts/verify_source.py \
+  --source https://example.invalid/reviewed.git ../reviewed.git \
+  --output ../candidate/index.json
+```
+
+Repeat `--source URL GIT_DIR` once per distinct `repository` URL (exact match).
+The reviewer supplies and authenticates each local object store independently
+of the submission. Use a bare Git directory or the `.git` directory containing
+`objects`, **not** a working tree. The pinned objects must already be available.
+The command never fetches, checks out files, applies filters or runs package code.
+
+After the normal structure checks it reads regular blobs at each full commit
+and `subdir` (omitted or `.` means the root). Exactly one of `mod.json` and
+`mod.jsonc` must declare matching `mod.id`, `mod.version` and direct
+`mod.requires` in the listed order (omitted means `[]`). This release check
+follows the SDK's `TRAINER_MODS_V1.md` authoring contract for `gen3-content-mod`
+versions 1, 2 and 3. These are **source** versions, distinct from catalog v1.
+Unknown versions fail closed. The root document is limited to 4 MiB and 32
+levels of nesting. A tree is limited to 4,096 files and 64 MiB of raw content;
+the verifier also bounds the raw Git listing to 4 MiB. Even 4,096 entries
+with the maximum SDK-relative path of 256 bytes and 54 bytes of framing
+per file fit in that budget.
+
+The SDK `hub hash` covers the entire
+subtree, including non-JSON files, using raw Git bytes rather than checkout
+line endings. This verifies the claims, not gameplay or package safety.
+
+Only a successful run replaces the output with the same pointer-only v1 bytes
+as the local builder. On failure, do not publish a previous file left there.
+On POSIX, use a readable output directory on a filesystem that supports directory
+`flock`. The verifier locks that directory while preserving access permissions and
+replacing the index. Concurrent verifier writes there fail without replacing the
+output; retry once the first publisher finishes. This advisory lock does not
+coordinate other writers. Serialize publication externally on Windows.
+The tests use temporary synthetic Git objects and fixed SDK hash vectors;
+they need Git but no network, SDK installation or live content repository.
