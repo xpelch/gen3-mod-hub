@@ -26,7 +26,6 @@ from scripts.release_history import (
     ReleaseRequirement,
     ReleaseVersionRange,
     ValidationError,
-    bootstrap_approved_origins_from_baseline,
     check_external_baseline_path,
     check_external_origins_path,
     compare_against_baseline,
@@ -2121,20 +2120,15 @@ def _append_unique_errors(
 
 def _resolve_origin_authority(
     approved_origins: Mapping[str, object] | None,
-    baseline: NormalizedCatalog | None,
     errors: list[ValidationError],
-) -> object | None:
+) -> Mapping[str, object] | None:
     if approved_origins is not None:
         return approved_origins
-    if baseline is not None:
-        bootstrapped_origins, bootstrap_errors = bootstrap_approved_origins_from_baseline(baseline)
-        errors.extend(bootstrap_errors)
-        return bootstrapped_origins
     errors.append(
         ValidationError(
             "origin",
             "missing_approved_origins",
-            "external approved origins or an external accepted baseline are required",
+            "external approved origins are required; history is not authority",
         )
     )
     return None
@@ -2185,7 +2179,7 @@ def connect_submission_to_history(
     errors: list[ValidationError] = []
 
     mods_by_id = _index_reviewed_history(reviewed_history, errors)
-    resolved_origins = _resolve_origin_authority(approved_origins, baseline, errors)
+    resolved_origins = _resolve_origin_authority(approved_origins, errors)
 
     existing_mod = mods_by_id.get(mod_id)
     has_collision = False

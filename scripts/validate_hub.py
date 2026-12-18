@@ -2564,45 +2564,6 @@ def load_approved_origins_file(
     return parsed, []
 
 
-def bootstrap_approved_origins_from_baseline(
-    baseline: NormalizedCatalog,
-) -> tuple[dict[str, dict[str, object]], list[ValidationError]]:
-    bootstrapped: dict[str, dict[str, object]] = {}
-    errors: list[ValidationError] = []
-
-    for mod in baseline.sorted_mods():
-        active_origins: set[tuple[str, str, str | None]] = set()
-        for release in mod.sorted_releases():
-            if not release.is_active:
-                continue
-            if release.repository is None:
-                continue
-            active_origins.add(
-                (release.source_kind, release.repository, release.source_directory)
-            )
-        if not active_origins:
-            continue
-        if len(active_origins) > 1:
-            errors.append(
-                ValidationError(
-                    "baseline",
-                    "invalid_baseline",
-                    f"baseline mod '{mod.mod_id}' has conflicting active origins",
-                )
-            )
-            continue
-        source_kind, repository, source_directory = next(iter(active_origins))
-        entry: dict[str, object] = {
-            "source_kind": source_kind,
-            "repository": repository,
-        }
-        if source_directory is not None:
-            entry["subdir"] = source_directory
-        bootstrapped[mod.mod_id] = entry
-
-    return bootstrapped, errors
-
-
 _BRACKETED_ERROR_PATTERN = re.compile(
     r"\A(?P<subject>.+?) \[(?P<code>[a-z0-9_]+)\]: (?P<message>.+)\Z"
 )
@@ -4460,21 +4421,14 @@ def validate_repository(
     if explicit_origins is not None:
         resolved_approved_origins = explicit_origins
     elif not explicit_origins_failed:
-        if baseline_catalog is not None:
-            bootstrapped_origins, bootstrap_errors = bootstrap_approved_origins_from_baseline(
-                baseline_catalog
+        errors.append(
+            ValidationError(
+                "--approved-origins",
+                "missing_approved_origins",
+                "v2 validation requires external approved origins; history is not authority",
             )
-            errors.extend(bootstrap_errors)
-            resolved_approved_origins = bootstrapped_origins
-        elif baseline_path is None:
-            errors.append(
-                ValidationError(
-                    "--approved-origins",
-                    "missing_approved_origins",
-                    "v2 validation requires external approved origins or an external trusted baseline",
-                )
-            )
-            resolved_approved_origins = {}
+        )
+        resolved_approved_origins = {}
 
     if resolved_approved_origins is not None:
         origin_errors = validate_catalog_origins(
@@ -4606,7 +4560,7 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
         "--approved-origins",
         type=Path,
         default=None,
-        help="Optional path to an external JSON mapping of approved mod IDs to canonical Git origins outside the repo.",
+        help="External JSON mapping of approved mod IDs to canonical Git origins outside the repo (required for v2).",
     )
     parser.add_argument(
         "--allow-withdrawal",

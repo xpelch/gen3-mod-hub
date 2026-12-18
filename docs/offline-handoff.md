@@ -6,12 +6,27 @@ It requires only Python 3.12+ and local Git on `PATH` — no network access, no
 SDK download, no external repository checkout, and no package payloads inside
 the catalog.
 
-> **Governance status (important):** Technical validation does **not** constitute
-> maintainer approval or release authority. At `98ff81669825245c0f2a2ccc8cb07cf7fbc56a23`,
-> the baseline/withdrawal policy (#2), supported source kinds and ownership-evidence
-> format (#3), and mixed-release v1 selection policy (#4) remain **provisional
-> defaults awaiting explicit maintainer sign-off**. Do not treat outputs from
-> synthetic fixtures as approved live catalog entries.
+## Maintainer decisions for reviews (#2–5)
+
+1. Compare updates to the last accepted catalog, exported independently of the
+   candidate. Use the full accepted v2 history once available. A v1 projection
+   can seed the first migration but cannot recover hidden or withdrawn releases.
+2. Authorize withdrawals individually with `--allow-withdrawal MOD@VERSION`.
+   Retain the ID, version, digest and withdrawal reason, without live locators.
+   A withdrawn version cannot be reactivated. Example: withdraw Lantern 1.0.0
+   and keep 1.1.0 active. This example does not grant withdrawal authority.
+3. Only `git` origins are supported: canonical HTTPS repository, full 40-hex
+   commit and optional relative POSIX subdirectory. Require a separate,
+   reviewer-controlled origin map for v2. Never generate approval from a
+   proposal or accepted history. The synthetic Lantern and Compass examples
+   in `tests/test_release_origins.py` demonstrate independent origin checks;
+   they are not live approvals. Offline clients may use verified retained bytes.
+4. For v1, select the highest compatible active release with a compatible
+   dependency closure. If 2.0.0 cannot be represented but 1.10.0 can, publish
+   1.10.0 under its real version. If none qualifies, omit the mod. Preserve v2.
+5. Accept the Lantern/Wick technical contract below. Verify the exact Wick
+   range `>=1.0.0,<2.0.0` and `content.format.3` for the Lantern example.
+   Verification does not confer ownership, permissions or publication authority.
 
 ## Prerequisites & Isolation
 
@@ -118,9 +133,8 @@ python scripts/check_submission.py \
 Notes:
 - `--mod-metadata` is only for introducing a new mod ID not already in
   `--v2-history`.
-- Omit `--approved-origins` only when every mod in the update already has an
-  active origin in `--baseline` (new mods fail with `unapproved_origin` unless
-  explicitly listed in `--approved-origins`).
+- `--approved-origins` is mandatory for v2 history, including updates to
+  existing mod IDs. A standalone technical check is not an approved listing.
 - `--allow-withdrawal MOD@VERSION` requires `--baseline` and only authorizes
   transitioning to a `withdrawn` tombstone (never deleting an accepted release).
 

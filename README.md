@@ -81,4 +81,4 @@ they need Git but no network, SDK installation or live content repository.
 
 For offline v2 history validation (`--baseline`, `--allow-withdrawal`), external approved origins (`--approved-origins`), legacy v1 projection exclusions, and generated submission review (`scripts/check_submission.py`), see [docs/offline-handoff.md](docs/offline-handoff.md).
 
-Policy note: baseline/withdrawal tombstones (#2), supported source kinds and ownership evidence (#3), and mixed-release v1 selection (#4) remain provisional defaults until maintainers record approval.
+For v2 reviews, supply the last accepted catalog independently of the candidate and an external, explicitly reviewed Git origin map. History is not a substitute for approval. Legacy v1-only validation is unchanged.

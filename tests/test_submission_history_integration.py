@@ -436,6 +436,19 @@ class SubmissionHistoryIntegrationTests(unittest.TestCase):
             "v2_out": output_dir / "index.v2.json",
         }
 
+    def test_submission_cannot_inherit_approval_from_accepted_history(self) -> None:
+        result = check_submission_with_history(
+            self.lantern_v11_submission,
+            self.lantern_v11_author,
+            self.lantern_v11_origin,
+            self.sources,
+            self.base_history,
+            baseline=self.base_history,
+        )
+        self.assertFalse(result.is_valid)
+        self.assertIsNone(result.history)
+        self.assertIn("missing_approved_origins", {error.code for error in result.errors})
+
     def test_connect_and_cli_roundtrip_existing_and_new_mod_preserves_exact_requirements(
         self,
     ) -> None:
