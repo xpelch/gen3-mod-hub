@@ -2137,21 +2137,20 @@ def _resolve_origin_authority(
 def _validate_history_origins_and_baseline(
     catalog_to_validate: NormalizedCatalog,
     candidate_only_catalog: NormalizedCatalog | None,
-    resolved_origins: object | None,
     approved_origins: Mapping[str, object] | None,
     baseline: NormalizedCatalog | None,
     errors: list[ValidationError],
     *,
     allowed_withdrawals: Collection[tuple[str, str]] = frozenset(),
 ) -> None:
-    if resolved_origins is not None:
-        origin_errors = validate_catalog_origins(catalog_to_validate, resolved_origins)
+    if approved_origins is not None:
+        origin_errors = validate_catalog_origins(catalog_to_validate, approved_origins)
         if candidate_only_catalog is not None:
             _append_unique_errors(
                 origin_errors,
-                validate_catalog_origins(candidate_only_catalog, resolved_origins),
+                validate_catalog_origins(candidate_only_catalog, approved_origins),
             )
-        if baseline is not None and approved_origins is not None:
+        if baseline is not None:
             _append_unique_errors(
                 origin_errors,
                 validate_catalog_origins(baseline, approved_origins),
@@ -2300,7 +2299,6 @@ def connect_submission_to_history(
         catalog_for_checks,
         candidate_only_catalog,
         resolved_origins,
-        approved_origins,
         baseline,
         errors,
         allowed_withdrawals=allowed_withdrawals,

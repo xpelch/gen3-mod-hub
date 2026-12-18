@@ -11,8 +11,14 @@ import sys
 from typing import TYPE_CHECKING, Literal
 from urllib.parse import urlparse
 
-if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+if __name__ == "__main__":
+    # Load the same catalog and requirement classes as the submission and pack
+    # validators. Defining a second set in __main__ breaks isinstance checks.
+    if not __package__:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from scripts.validate_hub import main as _package_main
+
+    raise SystemExit(_package_main())
 
 if TYPE_CHECKING:
     from scripts.check_pack_choices import (
@@ -4734,7 +4740,3 @@ def main(argv: list[str] | None = None) -> int:
         )
     print(f"Hub validation passed: {', '.join(summary_parts)}, 0 errors.")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

@@ -1427,7 +1427,7 @@ class JointHistoryOriginProjectionTests(unittest.TestCase):
             self.assertFalse(v1_a.exists())
             self.assertFalse(v2_a.exists())
 
-            # Case B: tombstone-only baseline cannot bootstrap an origin for a new active release.
+            # Case B: withdrawal history cannot authorize an active release.
             tombstone_baseline = write_json(
                 outer / "trusted" / "tombstone-baseline.v2.json",
                 {
@@ -1931,6 +1931,12 @@ class JointHistoryOriginProjectionTests(unittest.TestCase):
                 text=True,
                 check=False,
             )
+            missing = subprocess.run(
+                completed.args[:-2], cwd=outer_dir, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(missing.returncode, 1, missing.stdout)
+            self.assertIn("missing_approved_origins", missing.stderr)
+            self.assertNotIn("Traceback", missing.stderr)
             self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
             self.assertIn("Hub validation passed:", completed.stdout)
 

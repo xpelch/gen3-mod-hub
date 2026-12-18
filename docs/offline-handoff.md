@@ -1,7 +1,9 @@
 # Offline Submission & Catalog Handoff (`gen3-mod-hub`)
 
 This guide documents the **offline, pointer-only** review and handoff workflow for
-`xpelch/gen3-mod-hub` using the catalog at `98ff81669825245c0f2a2ccc8cb07cf7fbc56a23` and the direct-script validator fix.
+`xpelch/gen3-mod-hub` with explicit external origin approval for v2. Run the
+validator as `python scripts/validate_hub.py` or `python -m scripts.validate_hub`
+from the repository root.
 It requires only Python 3.12+ and local Git on `PATH` — no network access, no
 SDK download, no external repository checkout, and no package payloads inside
 the catalog.
@@ -108,7 +110,7 @@ Without a reviewed origin (`--repository`/`--commit` + `--source`) the command
 fails closed (`missing_reviewed_origin` / `unreviewed_origin`) and writes no
 output file.
 
-## Workflow 3 — Merge Submission into v2 History & Project Legacy v1
+## Workflow 3 — Merge Submission into v2 History
 
 To incorporate a validated submission into a candidate v2 history file while
 checking against an external trusted baseline (and optional explicit withdrawal

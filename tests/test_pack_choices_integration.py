@@ -5,6 +5,8 @@ import copy
 import io
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -936,6 +938,17 @@ class PackChoicesAndV2RequirementsIntegrationTests(unittest.TestCase):
                 "--pack-choices-origins",
                 str(paths["pack_choices_origins"]),
             ]
+            root = Path(__file__).resolve().parents[1]
+            for invocation, cwd in ((["-I", str(root / "scripts/validate_hub.py")], paths["repo"]),
+                                    (["-m", "scripts.validate_hub"], root)):
+                with self.subTest(invocation=invocation):
+                    result = subprocess.run(
+                        [sys.executable, "-B", *invocation, *cli_common], cwd=cwd,
+                        capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("Hub validation passed:", result.stdout)
+
             validate_stderr = io.StringIO()
             with redirect_stdout(io.StringIO()), redirect_stderr(validate_stderr):
                 validate_exit = validate_hub_main(cli_common)
