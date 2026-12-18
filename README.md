@@ -88,8 +88,8 @@ For v2 reviews, supply the last accepted catalog independently of the candidate 
 `schemas/hub-pack-choices.v1.schema.json` provides the structural JSON Schema (Draft 2020-12) for the provisional `gen3-mod-hub-advisory-pack-choices` v1 contract enforced by `scripts/check_pack_choices.py`:
 
 - Root validates accepted history and advisory catalog documents (`parse_accepted_choices_history`).
-- `#/$defs/advisoryCatalogOutput` and `#/$defs/acceptedHistoryOutput` describe the exact emitted advisory and history outputs (`"provisional": true`).
+- `#/$defs/advisoryCatalogOutput` and `#/$defs/acceptedHistoryOutput` describe the advisory and history output envelopes (`"provisional": true`).
 - `#/$defs/candidatePackArray` validates the candidate `--pack-choices` input array.
-- `x-semantic-constraints` maps graph, authority, byte-length, profile-lock projection, and history-immutability invariants to the enforcing functions, error codes, and synthetic test fixtures.
+- `x-semantic-constraints` maps graph, authority, byte-length, profile-lock projection, and history-immutability invariants to the enforcing functions, error codes, and synthetic test fixtures. `error_codes` enumerates the checker diagnostics for a constraint. `tested_codes` is the subset named directly in the cited test methods; the remaining codes are not claimed as individually tested. Forwarded `flat_default_*` errors belong to the separate flat pack validator.
 
 This schema is structural documentation and drift-checked by `tests/test_pack_choices_schema.py`. It does not approve releases, add runtime dependencies, change trust boundaries, or modify `dist/index.json`.

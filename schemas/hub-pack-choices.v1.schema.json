@@ -54,9 +54,13 @@
         "duplicate_nested_pin"
       ],
       "covered_by": [
-        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins"
+        "tests/test_pack_choices_schema.py::PackChoicesSchemaDriftTests::test_history_rejects_duplicate_member_and_nested_pins"
       ],
-      "summary": "Each accepted choice's resolved members and nested_pins lists may contain a given mod or nested pack ID at most once (JSON Schema cannot enforce uniqueness by object subkey)."
+      "summary": "Each accepted choice's resolved members and nested_pins lists may contain a given mod or nested pack ID at most once (JSON Schema cannot enforce uniqueness by object subkey).",
+      "tested_codes": [
+        "duplicate_member",
+        "duplicate_nested_pin"
+      ]
     },
     {
       "id": "unique-choice-ids-per-pack",
@@ -69,9 +73,12 @@
         "duplicate_choice"
       ],
       "covered_by": [
-        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_invalid_default_exclusions_and_mutually_exclusive_requirements"
+        "tests/test_pack_choices_schema.py::PackChoicesSchemaDriftTests::test_duplicate_choice_id"
       ],
-      "summary": "Each pack release may declare a given choice ID at most once."
+      "summary": "Each pack release may declare a given choice ID at most once.",
+      "tested_codes": [
+        "duplicate_choice"
+      ]
     },
     {
       "id": "unique-release-keys",
@@ -87,9 +94,14 @@
         "duplicate_pack_release"
       ],
       "covered_by": [
-        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins"
+        "tests/test_pack_choices_schema.py::PackChoicesSchemaDriftTests::test_duplicate_release_keys"
       ],
-      "summary": "Each (id, version) mod or pack release pair and v2 mod ID must be unique across inputs and accepted history."
+      "summary": "Each (id, version) mod or pack release pair and v2 mod ID must be unique across inputs and accepted history.",
+      "tested_codes": [
+        "duplicate_mod_id",
+        "duplicate_mod_release",
+        "duplicate_pack_release"
+      ]
     },
     {
       "id": "identity-separation",
@@ -101,9 +113,12 @@
         "identity_collision"
       ],
       "covered_by": [
-        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins"
+        "tests/test_pack_choices_schema.py::PackChoicesSchemaDriftTests::test_pack_cannot_reuse_a_mod_id"
       ],
-      "summary": "Pack IDs must not collide with any reviewed mod ID (including v2-only or withdrawn mod IDs)."
+      "summary": "Pack IDs must not collide with any reviewed mod ID (including v2-only or withdrawn mod IDs).",
+      "tested_codes": [
+        "identity_collision"
+      ]
     },
     {
       "id": "external-authority-and-origin-binding",
@@ -130,7 +145,12 @@
         "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_check_pack_choices_cli_v2_history_outputs_authority_gating_drift_and_aliasing",
         "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_validate_and_build_index_pack_choices_refuse_drift_pin_mismatch_missing_origin_and_boundaries"
       ],
-      "summary": "Authority comes solely from external reviewed origins and accepted history; every mod, pack, and nested pin must match its single approved HTTPS origin and pinned commit/subdir."
+      "summary": "Authority comes solely from external reviewed origins and accepted history; every mod, pack, and nested pin must match its single approved HTTPS origin and pinned commit/subdir.",
+      "tested_codes": [
+        "unreviewed_origin",
+        "competing_origin",
+        "origin_validation_failed"
+      ]
     },
     {
       "id": "default-choice-membership",
@@ -145,7 +165,10 @@
       "covered_by": [
         "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_invalid_default_exclusions_and_mutually_exclusive_requirements"
       ],
-      "summary": "default_choice must reference an advertised choice ID in the same pack's choices array."
+      "summary": "default_choice must reference an advertised choice ID in the same pack's choices array.",
+      "tested_codes": [
+        "invalid_default_choice"
+      ]
     },
     {
       "id": "choice-settings-declared-and-typed",
@@ -160,7 +183,11 @@
       "covered_by": [
         "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_unknown_settings_type_mismatch_dynamic_keys_and_self_claims"
       ],
-      "summary": "Every preset key must appear in allowed_settings when declared, and every choice setting override must exist in presets with the exact same Python runtime type (bool distinct from int)."
+      "summary": "Every preset key must appear in allowed_settings when declared, and every choice setting override must exist in presets with the exact same Python runtime type (bool distinct from int).",
+      "tested_codes": [
+        "unknown_setting",
+        "invalid_setting_value"
+      ]
     },
     {
       "id": "canonical-repository-url-port-and-netloc",
@@ -172,9 +199,12 @@
         "invalid_repository"
       ],
       "covered_by": [
-        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins"
+        "tests/test_pack_choices_schema.py::PackChoicesSchemaDriftTests::test_noncanonical_repository_port"
       ],
-      "summary": "Beyond the structural URL pattern, urlparse enforces canonical netloc, port bounds 1..65535, and rejects explicit default HTTPS port 443."
+      "summary": "Beyond the structural URL pattern, urlparse enforces canonical netloc, port bounds 1..65535, and rejects explicit default HTTPS port 443.",
+      "tested_codes": [
+        "invalid_repository"
+      ]
     },
     {
       "id": "utf8-byte-length-and-uint64-version-bounds",
@@ -192,9 +222,16 @@
         "invalid_version"
       ],
       "covered_by": [
+        "tests/test_pack_choices_schema.py::PackChoicesSchemaDriftTests::test_utf8_and_version_bounds",
         "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_unknown_settings_type_mismatch_dynamic_keys_and_self_claims"
       ],
-      "summary": "JSON Schema maxLength counts Unicode code points rather than UTF-8 bytes, and regexes do not enforce unsigned 64-bit bounds on MAJOR.MINOR.PATCH components."
+      "summary": "JSON Schema maxLength counts Unicode code points rather than UTF-8 bytes, and regexes do not enforce unsigned 64-bit bounds on MAJOR.MINOR.PATCH components.",
+      "tested_codes": [
+        "value_too_long",
+        "invalid_authors",
+        "invalid_setting_value",
+        "invalid_version"
+      ]
     },
     {
       "id": "flat-mod-requires-and-features-checks",
@@ -213,7 +250,12 @@
       "covered_by": [
         "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_nested_pack_choices_enforces_ranged_requires_required_features_and_member_cycles"
       ],
-      "summary": "Mod requires lists reject self-dependencies, duplicate targets across bare/ranged forms, and malformed ranges; required_features rejects duplicates and unsupported feature IDs."
+      "summary": "Mod requires lists reject self-dependencies, duplicate targets across bare/ranged forms, and malformed ranges; required_features rejects duplicates and unsupported feature IDs.",
+      "tested_codes": [
+        "duplicate_entry",
+        "invalid_required_feature",
+        "unsupported_required_feature"
+      ]
     },
     {
       "id": "nested-graph-expansion-and-bounds",
@@ -240,7 +282,13 @@
         "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_unresolved_member_nested_pack_and_mod_requires",
         "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_enforces_expansion_depth_resolved_member_and_choice_bounds"
       ],
-      "summary": "Expanding every advertised choice enforces max depth 8, max 256 pin visits, non-empty resolved member list, acyclic pack graphs, exact nested release/choice existence, and no conflicting nested pins for the same pack ID."
+      "summary": "Expanding every advertised choice enforces max depth 8, max 256 pin visits, non-empty resolved member list, acyclic pack graphs, exact nested release/choice existence, and no conflicting nested pins for the same pack ID.",
+      "tested_codes": [
+        "expansion_depth_exceeded",
+        "expansion_limit_exceeded",
+        "unresolved_nested_pack",
+        "pack_cycle"
+      ]
     },
     {
       "id": "shared-member-resolution-and-order",
@@ -256,7 +304,8 @@
         "member_digest_mismatch",
         "withdrawn_member_release",
         "unrepresentable_pack_member",
-        "shared_member_conflict"
+        "shared_member_conflict",
+        "conflicting_source_pin"
       ],
       "covered_by": [
         "tests/test_pack_choices.py::JuniperSharedDependencyTests::test_diamond_shared_dependency_deduplicates_without_losing_declared_order",
@@ -264,7 +313,11 @@
         "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins",
         "tests/test_pack_choices.py::NoDriftHistoryBridgeAndLegacyTests::test_bridges_v2_normalized_history_and_rejects_withdrawn_or_unapproved_origins"
       ],
-      "summary": "Shared dependencies across nested packs must match an active, representable reviewed mod release and digest identically, deduplicating to a single entry in first-declared order."
+      "summary": "Shared dependencies across nested packs must match an active, representable reviewed mod release and digest identically, deduplicating to a single entry in first-declared order.",
+      "tested_codes": [
+        "withdrawn_member_release",
+        "conflicting_source_pin"
+      ]
     },
     {
       "id": "mod-dependency-closure-and-cycles",
@@ -281,7 +334,12 @@
         "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_unresolved_member_nested_pack_and_mod_requires",
         "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_nested_pack_choices_enforces_ranged_requires_required_features_and_member_cycles"
       ],
-      "summary": "Every resolved member's direct and v2 ranged dependencies must be present and version-compatible in the same choice, and the pinned mod dependency closure must be acyclic."
+      "summary": "Every resolved member's direct and v2 ranged dependencies must be present and version-compatible in the same choice, and the pinned mod dependency closure must be acyclic.",
+      "tested_codes": [
+        "unresolved_mod_dependency",
+        "incompatible_member_range",
+        "pack_member_dependency_cycle"
+      ]
     },
     {
       "id": "exclusions-and-mutually-exclusive-groups",
@@ -296,7 +354,11 @@
       "covered_by": [
         "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_invalid_default_exclusions_and_mutually_exclusive_requirements"
       ],
-      "summary": "No resolved choice may include an ID listed in any active pack/choice excludes list or two or more IDs from any mutually_exclusive group (checked across resolved mods, nested packs, and root pack ID)."
+      "summary": "No resolved choice may include an ID listed in any active pack/choice excludes list or two or more IDs from any mutually_exclusive group (checked across resolved mods, nested packs, and root pack ID).",
+      "tested_codes": [
+        "exclusion_conflict",
+        "mutually_exclusive_conflict"
+      ]
     },
     {
       "id": "projected-profile-lock-settings",
@@ -324,7 +386,13 @@
         "tests/test_pack_lock_projection.py::PackLockProjectionTests::test_reserved_profile_namespace_rejected_across_flat_choices_and_history",
         "tests/test_pack_lock_projection.py::PackLockProjectionTests::test_projected_key_collision_rejected_on_in_memory_history_selection"
       ],
-      "summary": "Projected profile lock settings enforce <= 127 effective custom entries per choice (reserving 1 slot for profile.kind=official out of 128), <= 64-byte qualified keys, <= 256-byte values, no profile.* prefix, no orphan nested_settings groups, and no conflicting nested setting values."
+      "summary": "Projected profile lock settings enforce <= 127 effective custom entries per choice (reserving 1 slot for profile.kind=official out of 128), <= 64-byte qualified keys, <= 256-byte values, no profile.* prefix, no orphan nested_settings groups, and no conflicting nested setting values.",
+      "tested_codes": [
+        "conflicting_projected_setting",
+        "projected_setting_key_too_long",
+        "too_many_projected_settings",
+        "reserved_setting_key"
+      ]
     },
     {
       "id": "frozen-accepted-history-immutability",
@@ -354,7 +422,16 @@
         "tests/test_pack_choices.py::NoDriftHistoryBridgeAndLegacyTests::test_repeated_build_index_and_legacy_v1_bytes_remain_unchanged",
         "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_validate_and_build_index_opt_in_flat_and_nested_packs_preserve_v1_v2_and_roundtrip_history"
       ],
-      "summary": "Existing accepted pack releases are immutable across both default and non-default choices: origins, default_choice, choice IDs, resolved member sets/order/versions/origins/digests, nested_pins, settings, and nested_settings cannot drift under an existing version."
+      "summary": "Existing accepted pack releases are immutable across both default and non-default choices: origins, default_choice, choice IDs, resolved member sets/order/versions/origins/digests, nested_pins, settings, and nested_settings cannot drift under an existing version.",
+      "tested_codes": [
+        "history_default_choice_changed",
+        "history_choice_set_changed",
+        "history_member_set_changed",
+        "history_member_order_changed",
+        "history_member_version_changed",
+        "history_nested_pin_changed",
+        "history_setting_changed"
+      ]
     },
     {
       "id": "history-and-output-byte-budget",
@@ -368,9 +445,13 @@
         "advisory_size_exceeded"
       ],
       "covered_by": [
-        "tests/test_pack_choices.py::FrozenAcceptedHistoryTests::test_external_history_loader_rejects_history_inside_candidate_repo"
+        "tests/test_pack_choices_schema.py::PackChoicesSchemaDriftTests::test_external_and_rendered_size_budgets"
       ],
-      "summary": "Serialized advisory catalogs and external accepted history files must not exceed 4,194,304 UTF-8 bytes (4 MiB)."
+      "summary": "Serialized advisory catalogs and external accepted history files must not exceed 4,194,304 UTF-8 bytes (4 MiB).",
+      "tested_codes": [
+        "history_too_large",
+        "advisory_size_exceeded"
+      ]
     },
     {
       "id": "strict-json-and-external-boundary",
@@ -386,14 +467,18 @@
         "invalid_v2_history",
         "tombstone_live_locator",
         "unsupported_source_kind",
-        "invalid_status"
+        "invalid_status",
+        "baseline_inside_candidate"
       ],
       "covered_by": [
         "tests/test_pack_choices.py::FrozenAcceptedHistoryTests::test_external_history_loader_rejects_history_inside_candidate_repo",
         "tests/test_pack_choices.py::NoDriftHistoryBridgeAndLegacyTests::test_bridges_v2_normalized_history_and_rejects_withdrawn_or_unapproved_origins",
         "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_validate_and_build_index_pack_choices_refuse_drift_pin_mismatch_missing_origin_and_boundaries"
       ],
-      "summary": "External history files must reside outside the candidate repository, parse as strict UTF-8 JSON without duplicate keys or nonstandard numbers, and v2 history bridges reject live locators on tombstones, unsupported source kinds, and invalid statuses."
+      "summary": "External history files must reside outside the candidate repository, parse as strict UTF-8 JSON without duplicate keys or nonstandard numbers, and v2 history bridges reject live locators on tombstones, unsupported source kinds, and invalid statuses.",
+      "tested_codes": [
+        "baseline_inside_candidate"
+      ]
     }
   ],
   "$defs": {

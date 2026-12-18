@@ -5,7 +5,9 @@ import copy
 import json
 from pathlib import Path
 import re
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from scripts.check_pack_choices import (
     ADVISORY_CHOICES_FORMAT,
@@ -23,6 +25,7 @@ from scripts.check_pack_choices import (
     HISTORY_PACK_REQUIRED_KEYS,
     HISTORY_ROOT_ALLOWED_KEYS,
     HISTORY_ROOT_REQUIRED_KEYS,
+    MAX_ADVISORY_BYTES,
     MAX_ADVISORY_MODS,
     MAX_ADVISORY_PACKS,
     MAX_ALLOWED_SETTINGS,
@@ -49,6 +52,9 @@ from scripts.check_pack_choices import (
     PACK_ALLOWED_KEYS,
     PACK_REQUIRED_KEYS,
     check_pack_choices,
+    load_external_choices_history,
+    parse_accepted_choices_history,
+    reviewed_mods_from_v2_history,
 )
 from scripts.check_pack_default import (
     ENTITY_KIND_MOD,
@@ -66,7 +72,6 @@ from scripts.validate_hub import (
     MAX_DESCRIPTION_LENGTH,
     MAX_ID_LENGTH,
     MAX_NAME_LENGTH,
-    MAX_REQUIRES,
     MAX_SUBDIR_LENGTH,
     RESERVED_MOD_IDS,
 )
@@ -74,12 +79,15 @@ from tests.test_pack_choices import (
     CORE_COMMIT_V1,
     JUNIPER_PACK_REPO,
     OPTIONAL_COMMIT_V1,
+    make_accepted_juniper_history,
     make_juniper_bonus_pack,
     make_juniper_core_pack,
     make_juniper_pack,
     make_juniper_reviewed_mods,
     make_nested_pack_pin,
 )
+
+from tests.test_pack_choices_integration import make_juniper_v2_history_dict
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = REPO_ROOT / "schemas" / "hub-pack-choices.v1.schema.json"
@@ -330,37 +338,55 @@ def _extract_checker_symbols() -> tuple[set[str], set[str]]:
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef):
             functions.add(node.name)
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == "PackChoiceValidationError"
-            and len(node.args) >= 2
-            and isinstance(node.args[1], ast.Constant)
-            and isinstance(node.args[1].value, str)
-        ):
-            error_codes.add(node.args[1].value)
-
-    # Dynamic error code passed via helper variable in _parse_history_choice / _parse_flat_settings / _resolve_mod_pin.
-    error_codes.update(
-        {
-            "duplicate_nested_pin",
-            "conflicting_nested_pack",
-            "shared_member_conflict",
-            "dynamic_choice_forbidden",
-            "invalid_settings",
-        }
-    )
+            alternatives = {
+                item.targets[0].id: item.value
+                for item in ast.walk(node)
+                if isinstance(item, ast.Assign) and isinstance(item.targets[0], ast.Name)
+                and isinstance(item.value, ast.IfExp)
+            }
+            for call in ast.walk(node):
+                if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
+                    continue
+                if call.func.id != "PackChoiceValidationError" or len(call.args) < 2:
+                    continue
+                code = call.args[1]
+                if isinstance(code, ast.Name):
+                    code = alternatives[code.id]
+                if isinstance(code, ast.Attribute) and ast.unparse(code) == "boundary_error.code":
+                    # The external path checker returns a ValidationError verbatim.
+                    boundary = ast.parse((REPO_ROOT / "scripts/validate_hub.py").read_text(encoding="utf-8"))
+                    helper = next(fn for fn in boundary.body if isinstance(fn, ast.FunctionDef)
+                                  and fn.name == "check_external_baseline_path")
+                    for result in ast.walk(helper):
+                        if isinstance(result, ast.Call) and ast.unparse(result.func) == "ValidationError":
+                            error_codes.add(ast.literal_eval(result.args[1]))
+                elif isinstance(code, ast.JoinedStr):
+                    # Cross-checks forward the flat validator's own diagnostic namespace.
+                    if not (
+                        len(code.values) == 2 and isinstance(code.values[0], ast.Constant)
+                        and code.values[0].value == "flat_default_"
+                        and isinstance(code.values[1], ast.FormattedValue)
+                        and ast.unparse(code.values[1].value) in {"baseline_error.code", "flat_error.code"}
+                    ):
+                        raise AssertionError(f"Unmapped dynamic diagnostic: {ast.unparse(code)}")
+                elif isinstance(code, ast.IfExp):
+                    error_codes.update((ast.literal_eval(code.body), ast.literal_eval(code.orelse)))
+                else:
+                    error_codes.add(ast.literal_eval(code))
     return functions, error_codes
 
 
-def _extract_test_methods(rel_path: str) -> set[str]:
+def _extract_test_methods(rel_path: str) -> dict[str, set[str]]:
     tree = ast.parse((REPO_ROOT / rel_path).read_text(encoding="utf-8"))
-    methods: set[str] = set()
+    methods: dict[str, set[str]] = {}
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
             for member in node.body:
                 if isinstance(member, ast.FunctionDef):
-                    methods.add(f"{node.name}::{member.name}")
+                    methods[f"{node.name}::{member.name}"] = {
+                        term.value for term in ast.walk(member)
+                        if isinstance(term, ast.Constant) and isinstance(term.value, str)
+                    }
     return methods
 
 
@@ -490,7 +516,7 @@ class PackChoicesSchemaDriftTests(unittest.TestCase):
         self.assertEqual(self.schema["properties"]["mods"]["maxItems"], MAX_ADVISORY_MODS)  # type: ignore[index]
         self.assertEqual(self.schema["properties"]["packs"]["maxItems"], MAX_ADVISORY_PACKS)  # type: ignore[index]
         self.assertEqual(
-            self.defs["historyReviewedMod"]["properties"]["requires"]["maxItems"], MAX_REQUIRES  # type: ignore[index]
+            self.defs["historyReviewedMod"]["properties"]["requires"]["maxItems"], MAX_PACK_MEMBERS  # type: ignore[index]
         )
         self.assertEqual(
             self.defs["historyReviewedMod"]["properties"]["required_features"]["maxItems"], 0  # type: ignore[index]
@@ -594,13 +620,94 @@ class PackChoicesSchemaDriftTests(unittest.TestCase):
                 repr(bad_text),
             )
 
+    def test_history_rejects_duplicate_member_and_nested_pins(self) -> None:
+        for field, expected in (("members", "duplicate_member"), ("nested_pins", "duplicate_nested_pin")):
+            with self.subTest(field=field):
+                history = make_accepted_juniper_history()
+                packs = [pack.to_advisory_dict() for pack in history.packs]
+                parent = next(pack for pack in packs if pack["id"] == "juniper-pack")
+                choice = next(item for item in parent["choices"] if item["id"] == "expanded")
+                choice[field].append(copy.deepcopy(choice[field][0]))
+                parsed, errors = parse_accepted_choices_history(
+                    {"packs": packs, "approved_origins": history.origin_map()}
+                )
+                self.assertIsNone(parsed)
+                self.assertIn(expected, {error.code for error in errors})
+
+    def test_duplicate_choice_id(self) -> None:
+        pack = make_juniper_pack()
+        pack["choices"].append(copy.deepcopy(pack["choices"][0]))
+        self.assertIn("duplicate_choice", self._errors_for(pack))
+
+    def test_duplicate_release_keys(self) -> None:
+        mods = make_juniper_reviewed_mods()
+        core = make_juniper_core_pack()
+        duplicate_mod = check_pack_choices([*mods, mods[0]], [core])
+        duplicate_pack = check_pack_choices(mods, [core, core])
+        self.assertIn("duplicate_mod_release", {e.code for e in duplicate_mod.errors})
+        self.assertIn("duplicate_pack_release", {e.code for e in duplicate_pack.errors})
+        history = make_juniper_v2_history_dict()
+        history["mods"].append(copy.deepcopy(history["mods"][0]))
+        extracted = reviewed_mods_from_v2_history(history)
+        self.assertIn("duplicate_mod_id", {e.code for e in extracted.errors})
+
+    def test_pack_cannot_reuse_a_mod_id(self) -> None:
+        pack = make_juniper_core_pack()
+        pack["id"] = "juniper-shared"
+        self.assertIn("identity_collision", self._errors_for(pack))
+
+    def _errors_for(self, pack: dict[str, object]) -> set[str]:
+        result = check_pack_choices(make_juniper_reviewed_mods(), [pack])
+        self.assertFalse(result.is_valid)
+        self.assertIsNone(result.advisory_catalog)
+        return {error.code for error in result.errors}
+
+    def test_noncanonical_repository_port(self) -> None:
+        for port in (443, 65536):
+            with self.subTest(port=port):
+                pack = make_juniper_core_pack()
+                pack["reviewed_origin"]["repository"] = f"https://example.invalid:{port}/packs"
+                self.assertIn("invalid_repository", self._errors_for(pack))
+
+    def test_utf8_and_version_bounds(self) -> None:
+        pack = make_juniper_core_pack()
+        pack["name"] = "é" * (MAX_NAME_LENGTH // 2)
+        self.assertTrue(check_pack_choices(make_juniper_reviewed_mods(), [pack]).is_valid)
+        pack["name"] += "x"
+        self.assertIn("value_too_long", self._errors_for(pack))
+        self.assertIn("invalid_authors", self._errors_for(dict(make_juniper_core_pack(), authors=[])))
+        overflow = dict(make_juniper_core_pack(), version=f"{2**64}.0.0")
+        self.assertIn("invalid_version", self._errors_for(overflow))
+
+    def test_external_and_rendered_size_budgets(self) -> None:
+        self.assertEqual(MAX_ADVISORY_BYTES, 4 * 1024 * 1024)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "external.json"
+            with path.open("wb") as stream:
+                stream.truncate(MAX_ADVISORY_BYTES + 1)
+            parsed, errors = load_external_choices_history(path)
+            self.assertIsNone(parsed)
+            self.assertIn("history_too_large", {e.code for e in errors})
+
+        # Exercise the actual serializer at the boundary without a 4 MiB fixture.
+        pack = make_juniper_core_pack()
+        pack["name"] = "Juniper é"
+        mods = make_juniper_reviewed_mods()
+        catalog = check_pack_choices(mods, [pack]).advisory_catalog
+        self.assertIsNotNone(catalog)
+        size = len(catalog.render_json().encode("utf-8"))
+        with patch("scripts.check_pack_choices.MAX_ADVISORY_BYTES", size):
+            self.assertTrue(check_pack_choices(mods, [pack]).is_valid)
+        with patch("scripts.check_pack_choices.MAX_ADVISORY_BYTES", size - 1):
+            self.assertIn("advisory_size_exceeded", self._errors_for(pack))
+
     def test_semantic_constraint_mapping_stays_aligned_with_checker_and_tests(self) -> None:
         mappings = self.schema["x-semantic-constraints"]
         assert isinstance(mappings, list)
         checker_functions, checker_error_codes = _extract_checker_symbols()
         mapped_error_codes: set[str] = set()
         seen_ids: set[str] = set()
-        test_methods_cache: dict[str, set[str]] = {}
+        test_methods_cache: dict[str, dict[str, set[str]]] = {}
 
         for entry in mappings:
             assert isinstance(entry, dict)
@@ -613,6 +720,7 @@ class PackChoicesSchemaDriftTests(unittest.TestCase):
             for code in entry["error_codes"]:
                 self.assertIn(code, checker_error_codes, f"{constraint_id}: {code}")
                 mapped_error_codes.add(code)
+            cited_literals: set[str] = set()
             for test_ref in entry["covered_by"]:
                 rel_path, class_name, method_name = test_ref.split("::")
                 if rel_path not in test_methods_cache:
@@ -622,6 +730,12 @@ class PackChoicesSchemaDriftTests(unittest.TestCase):
                     test_methods_cache[rel_path],
                     f"{constraint_id}: {test_ref}",
                 )
+
+                cited_literals.update(test_methods_cache[rel_path][f"{class_name}::{method_name}"])
+            # Distinguish direct diagnostic probes from broader semantic examples.
+            direct = set(entry["tested_codes"])
+            self.assertTrue(direct, constraint_id)
+            self.assertEqual(direct, cited_literals.intersection(entry["error_codes"]), constraint_id)
 
         unmapped_codes = checker_error_codes - STRUCTURAL_ONLY_ERROR_CODES - mapped_error_codes
         self.assertEqual(
