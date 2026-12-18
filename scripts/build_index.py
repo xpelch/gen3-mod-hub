@@ -535,7 +535,7 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
         "--approved-origins",
         type=Path,
         default=None,
-        help="Optional path to an external JSON mapping of approved mod IDs to canonical Git origins outside the repo.",
+        help="External JSON mapping of approved mod IDs to canonical Git origins outside the repo (required for v2).",
     )
     parser.add_argument(
         "--allow-withdrawal",

@@ -76,3 +76,9 @@ output; retry once the first publisher finishes. This advisory lock does not
 coordinate other writers. Serialize publication externally on Windows.
 The tests use temporary synthetic Git objects and fixed SDK hash vectors;
 they need Git but no network, SDK installation or live content repository.
+
+## Offline v2 & Submission Handoff
+
+For offline v2 history validation (`--baseline`, `--allow-withdrawal`), external approved origins (`--approved-origins`), legacy v1 projection exclusions, and generated submission review (`scripts/check_submission.py`), see [docs/offline-handoff.md](docs/offline-handoff.md).
+
+For v2 reviews, supply the last accepted catalog independently of the candidate and an external, explicitly reviewed Git origin map. History is not a substitute for approval. Legacy v1-only validation is unchanged.

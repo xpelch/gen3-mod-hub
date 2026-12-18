@@ -26,7 +26,6 @@ from scripts.release_history import (
     ReleaseRequirement,
     ReleaseVersionRange,
     ValidationError,
-    bootstrap_approved_origins_from_baseline,
     check_external_baseline_path,
     check_external_origins_path,
     compare_against_baseline,
@@ -2121,20 +2120,15 @@ def _append_unique_errors(
 
 def _resolve_origin_authority(
     approved_origins: Mapping[str, object] | None,
-    baseline: NormalizedCatalog | None,
     errors: list[ValidationError],
-) -> object | None:
+) -> Mapping[str, object] | None:
     if approved_origins is not None:
         return approved_origins
-    if baseline is not None:
-        bootstrapped_origins, bootstrap_errors = bootstrap_approved_origins_from_baseline(baseline)
-        errors.extend(bootstrap_errors)
-        return bootstrapped_origins
     errors.append(
         ValidationError(
             "origin",
             "missing_approved_origins",
-            "external approved origins or an external accepted baseline are required",
+            "external approved origins are required; history is not authority",
         )
     )
     return None
@@ -2143,21 +2137,20 @@ def _resolve_origin_authority(
 def _validate_history_origins_and_baseline(
     catalog_to_validate: NormalizedCatalog,
     candidate_only_catalog: NormalizedCatalog | None,
-    resolved_origins: object | None,
     approved_origins: Mapping[str, object] | None,
     baseline: NormalizedCatalog | None,
     errors: list[ValidationError],
     *,
     allowed_withdrawals: Collection[tuple[str, str]] = frozenset(),
 ) -> None:
-    if resolved_origins is not None:
-        origin_errors = validate_catalog_origins(catalog_to_validate, resolved_origins)
+    if approved_origins is not None:
+        origin_errors = validate_catalog_origins(catalog_to_validate, approved_origins)
         if candidate_only_catalog is not None:
             _append_unique_errors(
                 origin_errors,
-                validate_catalog_origins(candidate_only_catalog, resolved_origins),
+                validate_catalog_origins(candidate_only_catalog, approved_origins),
             )
-        if baseline is not None and approved_origins is not None:
+        if baseline is not None:
             _append_unique_errors(
                 origin_errors,
                 validate_catalog_origins(baseline, approved_origins),
@@ -2185,7 +2178,7 @@ def connect_submission_to_history(
     errors: list[ValidationError] = []
 
     mods_by_id = _index_reviewed_history(reviewed_history, errors)
-    resolved_origins = _resolve_origin_authority(approved_origins, baseline, errors)
+    resolved_origins = _resolve_origin_authority(approved_origins, errors)
 
     existing_mod = mods_by_id.get(mod_id)
     has_collision = False
@@ -2306,7 +2299,6 @@ def connect_submission_to_history(
         catalog_for_checks,
         candidate_only_catalog,
         resolved_origins,
-        approved_origins,
         baseline,
         errors,
         allowed_withdrawals=allowed_withdrawals,

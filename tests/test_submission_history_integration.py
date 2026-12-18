@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -435,6 +436,89 @@ class SubmissionHistoryIntegrationTests(unittest.TestCase):
             "v1_out": output_dir / "index.json",
             "v2_out": output_dir / "index.v2.json",
         }
+
+    def test_cli_enforces_submission_range_against_pack_pin(self) -> None:
+        paths = self._create_candidate_repo()
+        wick_path = paths["repo"] / "mods" / "wick.json"
+        wick = json.loads(wick_path.read_bytes())
+        wick["releases"].append(make_v2_active_release(
+            version="2.0.0", commit="2" * 40, sha256="a" * 64, subdir="mods/wick",
+        ))
+        write_json(wick_path, wick)
+        pack_repo = "https://example.invalid/packs.git"
+        members = [
+            {
+                "id": name, "version": version, "sha256": digest,
+                "reviewed_origin": {
+                    "repository": OFFICIAL_REPOSITORY, "commit": commit, "subdir": f"mods/{name}",
+                },
+            }
+            for name, version, digest, commit in (
+                ("lantern", "1.1.0", self.lantern_v11_sha, self.lantern_v11_commit),
+                ("wick", "2.0.0", "a" * 64, "2" * 40),
+            )
+        ]
+        packs = write_json(paths["repo"] / "packs.json", [{
+            "kind": "pack", "id": "light-pack", "name": "Light", "version": "1.0.0",
+            "reviewed_origin": {"repository": pack_repo, "commit": "3" * 40},
+            "members": members, "presets": {},
+        }])
+        pack_origins = write_json(paths["external"] / "packs.json", {"light-pack": pack_repo})
+        args = [
+            "--repo-root", str(paths["repo"]), "--baseline", str(paths["baseline"]),
+            "--approved-origins", str(paths["origins"]),
+            "--submission", str(self.lantern_v11_submission),
+            "--submission-author-input", str(self.lantern_v11_author),
+            "--submission-repository", OFFICIAL_REPOSITORY,
+            "--submission-commit", self.lantern_v11_commit,
+            "--submission-subdir", "mods/lantern",
+            "--submission-source", OFFICIAL_REPOSITORY, str(self.git_repo.git_dir),
+            "--packs", str(packs), "--pack-origins", str(pack_origins),
+        ]
+        root = Path(__file__).resolve().parents[1]
+        invocations = (
+            (["-I", str(root / "scripts/validate_hub.py")], self.root),
+            (["-m", "scripts.validate_hub"], root),
+        )
+        for invocation, cwd in invocations:
+            with self.subTest(invocation=invocation, wick="2.0.0"):
+                result = subprocess.run(
+                    [sys.executable, "-B", *invocation, *args], cwd=cwd,
+                    capture_output=True, text=True, timeout=30,
+                )
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("incompatible_member_range", result.stderr)
+                self.assertIn("wick@2.0.0", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
+        # Change only the pack's Wick pin; both versions remain in the catalog.
+        compatible = json.loads(packs.read_bytes())
+        pin = compatible[0]["members"][1]
+        pin["version"] = "1.0.0"
+        pin["sha256"] = self.wick_sha
+        pin["reviewed_origin"]["commit"] = self.wick_commit
+        write_json(packs, compatible)
+        for invocation, cwd in invocations:
+            with self.subTest(invocation=invocation, wick="1.0.0"):
+                result = subprocess.run(
+                    [sys.executable, "-B", *invocation, *args], cwd=cwd,
+                    capture_output=True, text=True, timeout=30,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("1 pack release(s)", result.stdout)
+
+    def test_submission_cannot_inherit_approval_from_accepted_history(self) -> None:
+        result = check_submission_with_history(
+            self.lantern_v11_submission,
+            self.lantern_v11_author,
+            self.lantern_v11_origin,
+            self.sources,
+            self.base_history,
+            baseline=self.base_history,
+        )
+        self.assertFalse(result.is_valid)
+        self.assertIsNone(result.history)
+        self.assertIn("missing_approved_origins", {error.code for error in result.errors})
 
     def test_connect_and_cli_roundtrip_existing_and_new_mod_preserves_exact_requirements(
         self,

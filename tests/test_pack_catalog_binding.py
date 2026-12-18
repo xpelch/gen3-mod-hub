@@ -1509,6 +1509,10 @@ class PackCatalogBindingTests(unittest.TestCase):
                 repo,
                 v1_out,
                 baseline_path=external_v1_baseline,
+                approved_origins={
+                    name: {"source_kind": "git", "repository": OFFICIAL_MODS_REPO, "subdir": f"mods/{name}"}
+                    for name in ("tideglass-campaign", "tideglass-support")
+                },
                 packs_path=packs_path,
                 pack_origins_path=pack_origins,
                 pack_advisory_output_path=pack_out,

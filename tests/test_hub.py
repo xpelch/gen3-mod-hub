@@ -5,6 +5,8 @@ import io
 import json
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -25,6 +27,15 @@ LANTERN_SHA256_110 = "b" * 64
 LANTERN_SHA256_120 = "c" * 64
 EXPECTED_REPO_V1_BYTES_LEN = 2709
 EXPECTED_REPO_V1_SHA256 = "b375ae71feb1724fe4f8bd1d6eebbd4fd358e8c2fa02fd65215ce15b73471bd8"
+
+# Explicit test inputs independent of the proposal and comparison history.
+LANTERN_ORIGINS = {
+    "lantern": {"source_kind": "git", "repository": LANTERN_REPO, "subdir": "mods/lantern"}
+}
+FROZEN_REPO_ORIGINS = {
+    name: {"source_kind": "git", "repository": "https://github.com/xpelch/gen3-mods", "subdir": f"mods/{name}"}
+    for name in ("firered-deluxe", "gen4-crossgen-evos", "gen4-mechanics")
+}
 
 FROZEN_SYNTHETIC_V1_BYTES = (
     '{\n'
@@ -736,7 +747,7 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
             )
 
             # Without explicit maintainer authorization, withdrawal is rejected.
-            unauthorized = validate_repository(candidate, baseline_path=baseline)
+            unauthorized = validate_repository(candidate, baseline_path=baseline, approved_origins=LANTERN_ORIGINS)
             self.assertFalse(unauthorized.is_valid)
             unauth_errors = [error for error in unauthorized.errors if error.code == "unauthorized_withdrawal"]
             self.assertEqual(len(unauth_errors), 1)
@@ -750,6 +761,7 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
                 v1_out,
                 v2_output_path=v2_out,
                 baseline_path=baseline,
+                approved_origins=LANTERN_ORIGINS,
                 allowed_withdrawals=("lantern@1.0.0",),
             )
             self.assertTrue(authorized.is_valid, [error.format_line() for error in authorized.errors])
@@ -780,7 +792,7 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
             # Subsequent build against the accepted v2 baseline with tombstone needs no re-authorization.
             followup_baseline = outer / "accepted" / "after-withdrawal.v2.json"
             followup_baseline.write_bytes(v2_out.read_bytes())
-            followup = validate_repository(candidate, baseline_path=followup_baseline)
+            followup = validate_repository(candidate, baseline_path=followup_baseline, approved_origins=LANTERN_ORIGINS)
             self.assertTrue(followup.is_valid, [error.format_line() for error in followup.errors])
 
             # Reactivating the withdrawn tombstone is rejected.
@@ -800,7 +812,7 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
                     ],
                 ),
             )
-            res_react = validate_repository(reactivated, baseline_path=followup_baseline)
+            res_react = validate_repository(reactivated, baseline_path=followup_baseline, approved_origins=LANTERN_ORIGINS)
             self.assertFalse(res_react.is_valid)
             self.assertIn("withdrawn_reactivation", {error.code for error in res_react.errors})
 
@@ -955,17 +967,24 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
             v1_a, v2_a = outer / "out-a" / "index.json", outer / "out-a" / "index.v2.json"
             v1_b, v2_b = outer / "out-b" / "index.json", outer / "out-b" / "index.v2.json"
 
+            origins = {
+                name: {"source_kind": "git", "repository": "https://github.com/xpelch/gen3-mods"}
+                for name in ("alpha-core", "beta-root", "zeta-pack")
+            }
+            origins["zeta-pack"]["subdir"] = "mods/zeta-pack"
             res_a = build_index(
                 root_a,
                 v1_a,
                 v2_output_path=v2_a,
                 baseline_path=external_baseline,
+                approved_origins=origins,
             )
             res_b = build_index(
                 root_b,
                 v1_b,
                 v2_output_path=v2_b,
                 baseline_path=external_baseline,
+                approved_origins=origins,
             )
 
             self.assertTrue(res_a.is_valid, [error.format_line() for error in res_a.errors])
@@ -974,7 +993,7 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
             self.assertEqual(v1_b.read_bytes(), FROZEN_SYNTHETIC_V1_BYTES)
             self.assertEqual(v2_a.read_bytes(), v2_b.read_bytes())
 
-    def test_ac04_real_repo_manifests_reproduce_exact_frozen_v1_bytes_and_bootstrap_v2(self) -> None:
+    def test_ac04_real_repo_manifests_reproduce_exact_frozen_v1_bytes_and_build_v2(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent
         frozen_v1_path = repo_root / "dist" / "index.json"
         frozen_bytes = frozen_v1_path.read_bytes().replace(b"\r\n", b"\n")
@@ -993,6 +1012,7 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
                 v1_output,
                 v2_output_path=v2_output,
                 baseline_path=external_baseline,
+                approved_origins=FROZEN_REPO_ORIGINS,
             )
 
             self.assertTrue(result.is_valid, [error.format_line() for error in result.errors])
@@ -1067,10 +1087,11 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
             v1_out = outer / "out" / "index.json"
             v2_out = outer / "out" / "index.v2.json"
 
+            origins = write_json(outer / "origins.json", LANTERN_ORIGINS)
             stderr_fail = io.StringIO()
             with redirect_stderr(stderr_fail):
                 fail_code = validate_hub_main(
-                    ["--repo-root", str(candidate), "--baseline", str(baseline)]
+                    ["--repo-root", str(candidate), "--baseline", str(baseline), "--approved-origins", str(origins)]
                 )
             self.assertEqual(fail_code, 1)
             self.assertIn("unauthorized_withdrawal", stderr_fail.getvalue())
@@ -1083,6 +1104,8 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
                         str(candidate),
                         "--baseline",
                         str(baseline),
+                        "--approved-origins",
+                        str(origins),
                         "--allow-withdrawal",
                         "lantern@1.0.0",
                         "--output",
@@ -1396,6 +1419,7 @@ class JointHistoryOriginProjectionTests(unittest.TestCase):
                 v1_a,
                 v2_output_path=v2_a,
                 baseline_path=active_baseline,
+                approved_origins=LANTERN_ORIGINS,
                 allowed_withdrawals=("lantern@1.0.0",),
             )
             self.assertFalse(res_a.is_valid)
@@ -1403,7 +1427,7 @@ class JointHistoryOriginProjectionTests(unittest.TestCase):
             self.assertFalse(v1_a.exists())
             self.assertFalse(v2_a.exists())
 
-            # Case B: tombstone-only baseline cannot bootstrap an origin for a new active release.
+            # Case B: withdrawal history cannot authorize an active release.
             tombstone_baseline = write_json(
                 outer / "trusted" / "tombstone-baseline.v2.json",
                 {
@@ -1867,6 +1891,52 @@ class JointHistoryOriginProjectionTests(unittest.TestCase):
             self.assertEqual(len(built_bytes), EXPECTED_REPO_V1_BYTES_LEN)
             self.assertEqual(hashlib.sha256(built_bytes).hexdigest(), EXPECTED_REPO_V1_SHA256)
             self.assertEqual(frozen_path.read_bytes(), frozen_bytes)
+
+    def test_accepted_history_cannot_authorize_an_identical_origin(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            candidate = root / "candidate"
+            write_manifest(candidate, "lantern.json", make_v2_manifest("lantern", [make_active_release()]))
+            baseline = root / "accepted.json"
+            v1 = root / "legacy.json"
+            verified = build_index(candidate, v1, v2_output_path=baseline, approved_origins=LANTERN_ORIGINS)
+            self.assertTrue(verified.is_valid, verified.errors)
+            output = root / "new-history.json"
+            v1.write_bytes(b"keep")
+            result = build_index(candidate, v1, v2_output_path=output, baseline_path=baseline)
+            self.assertIn("missing_approved_origins", {error.code for error in result.errors})
+            self.assertEqual(v1.read_bytes(), b"keep")
+            self.assertFalse(output.exists())
+
+    def test_validator_entry_points_require_origins_even_with_external_baseline(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as outer_dir:
+            baseline = Path(outer_dir) / "baseline.v1.json"
+            baseline.write_bytes((repo_root / "dist" / "index.json").read_bytes())
+            origins = write_json(Path(outer_dir) / "origins.json", FROZEN_REPO_ORIGINS)
+            common = ["--repo-root", str(repo_root), "--baseline", str(baseline)]
+            for invocation, cwd in (
+                (["-I", str(repo_root / "scripts" / "validate_hub.py")], outer_dir),
+                (["-m", "scripts.validate_hub"], repo_root),
+            ):
+                for approved in (False, True):
+                    with self.subTest(invocation=invocation, approved=approved):
+                        authority = ["--approved-origins", str(origins)] if approved else []
+                        result = subprocess.run(
+                            [sys.executable, "-B", *invocation, *common, *authority],
+                            cwd=cwd,
+                            capture_output=True,
+                            text=True,
+                            timeout=30,
+                        )
+                        self.assertNotIn("Traceback", result.stderr)
+                        if approved:
+                            self.assertEqual(result.returncode, 0, result.stderr)
+                            self.assertIn("Hub validation passed:", result.stdout)
+                        else:
+                            self.assertEqual(result.returncode, 1, result.stdout)
+                            self.assertIn("missing_approved_origins", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
