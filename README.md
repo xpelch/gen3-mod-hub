@@ -13,7 +13,7 @@ This repository stores **lightweight mod pointer manifests only** — never mod 
 
 ```text
 mods/           One JSON manifest per published mod (<mod-id>.json)
-schemas/        JSON Schema for hub mod manifests (hub-mod.v1.schema.json)
+schemas/        JSON Schema for hub mod manifests (hub-mod.v1/v2.schema.json) and provisional nested pack choices (hub-pack-choices.v1.schema.json)
 scripts/        Manifest validator (validate_hub.py) and index builder (build_index.py)
 tests/          Unit tests for validation, cycle detection, and deterministic builds
 ```
@@ -82,3 +82,14 @@ they need Git but no network, SDK installation or live content repository.
 For offline v2 history validation (`--baseline`, `--allow-withdrawal`), external approved origins (`--approved-origins`), legacy v1 projection exclusions, and generated submission review (`scripts/check_submission.py`), see [docs/offline-handoff.md](docs/offline-handoff.md).
 
 For v2 reviews, supply the last accepted catalog independently of the candidate and an external, explicitly reviewed Git origin map. History is not a substitute for approval. Legacy v1-only validation is unchanged.
+
+## Provisional Nested Pack Choices Schema
+
+`schemas/hub-pack-choices.v1.schema.json` provides the structural JSON Schema (Draft 2020-12) for the provisional `gen3-mod-hub-advisory-pack-choices` v1 contract enforced by `scripts/check_pack_choices.py`:
+
+- Root validates accepted history and advisory catalog documents (`parse_accepted_choices_history`).
+- `#/$defs/advisoryCatalogOutput` and `#/$defs/acceptedHistoryOutput` describe the advisory and history output envelopes (`"provisional": true`).
+- `#/$defs/candidatePackArray` validates the candidate `--pack-choices` input array.
+- `x-semantic-constraints` maps graph, authority, byte-length, profile-lock projection, and history-immutability invariants to the enforcing functions, error codes, and synthetic test fixtures. `error_codes` enumerates the checker diagnostics for a constraint. `tested_codes` is the subset named directly in the cited test methods; the remaining codes are not claimed as individually tested. Forwarded `flat_default_*` errors belong to the separate flat pack validator.
+
+This schema is structural documentation and drift-checked by `tests/test_pack_choices_schema.py`. It does not approve releases, add runtime dependencies, change trust boundaries, or modify `dist/index.json`.

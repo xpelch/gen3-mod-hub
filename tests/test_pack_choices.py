@@ -743,7 +743,7 @@ class InvalidGraphAndBoundsTests(unittest.TestCase):
         conflict_errors = [
             error
             for error in conflict_result.errors
-            if error.code in ("conflicting_source_pin", "shared_member_conflict")
+            if error.code == "conflicting_source_pin"
         ]
         self.assertEqual(len(conflict_errors), 1)
         self.assertEqual(conflict_errors[0].combination, "juniper-pack@1.0.0#expanded")
@@ -1342,7 +1342,7 @@ class FrozenAcceptedHistoryTests(unittest.TestCase):
                 inside_history, forbidden_root=repo_root
             )
             self.assertIsNone(rejected)
-            self.assertTrue(rejected_errors)
+            self.assertIn("baseline_inside_candidate", {e.code for e in rejected_errors})
 
             loaded, loaded_errors = load_external_choices_history(
                 outside_history, forbidden_root=repo_root
