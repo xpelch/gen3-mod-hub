@@ -1,0 +1,1075 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/xpelch/gen3-mod-hub/schemas/hub-pack-choices.v1.schema.json",
+  "title": "Gen3 Mod Hub Advisory Pack Choices Catalog v1 (Provisional)",
+  "description": "Structural JSON Schema for the provisional nested pack choices catalog and accepted history format (gen3-mod-hub-advisory-pack-choices v1). Root validates accepted history and emitted advisory/history documents accepted by scripts/check_pack_choices.py:parse_accepted_choices_history. Specific output variants are defined under $defs.advisoryCatalogOutput and $defs.acceptedHistoryOutput, and candidate --pack-choices input arrays under $defs.candidatePackArray. Semantic, graph, authority, and immutability invariants that cannot be expressed in pure JSON Schema are mapped in x-semantic-constraints. This schema does not approve releases, change trust boundaries, or alter dist/index.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "packs"
+  ],
+  "properties": {
+    "format": {
+      "const": "gen3-mod-hub-advisory-pack-choices",
+      "description": "Advisory nested pack choices catalog format identifier."
+    },
+    "format_version": {
+      "const": 1,
+      "type": "integer",
+      "description": "Strict integer format version (not a boolean)."
+    },
+    "provisional": {
+      "const": true,
+      "description": "Must be boolean true when present; marks the nested pack choices contract as provisional."
+    },
+    "approved_origins": {
+      "$ref": "#/$defs/approvedOriginsMap"
+    },
+    "mods": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "$ref": "#/$defs/historyReviewedMod"
+      },
+      "description": "Flat-advisory-representable reviewed mod releases only (no ranged requires and no non-empty required_features)."
+    },
+    "packs": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "$ref": "#/$defs/historyPack"
+      },
+      "description": "Resolved immutable pack releases with every advertised choice expanded."
+    }
+  },
+  "x-semantic-constraints": [
+    {
+      "id": "unique-member-and-nested-pin-ids-per-choice",
+      "category": "uniqueness",
+      "enforced_by": [
+        "_parse_history_choice"
+      ],
+      "error_codes": [
+        "duplicate_member",
+        "duplicate_nested_pin"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins"
+      ],
+      "summary": "Each accepted choice's resolved members and nested_pins lists may contain a given mod or nested pack ID at most once (JSON Schema cannot enforce uniqueness by object subkey)."
+    },
+    {
+      "id": "unique-choice-ids-per-pack",
+      "category": "uniqueness",
+      "enforced_by": [
+        "_parse_nested_pack",
+        "parse_accepted_choices_history"
+      ],
+      "error_codes": [
+        "duplicate_choice"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_invalid_default_exclusions_and_mutually_exclusive_requirements"
+      ],
+      "summary": "Each pack release may declare a given choice ID at most once."
+    },
+    {
+      "id": "unique-release-keys",
+      "category": "uniqueness",
+      "enforced_by": [
+        "check_pack_choices",
+        "parse_accepted_choices_history",
+        "reviewed_mods_from_v2_history"
+      ],
+      "error_codes": [
+        "duplicate_mod_id",
+        "duplicate_mod_release",
+        "duplicate_pack_release"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins"
+      ],
+      "summary": "Each (id, version) mod or pack release pair and v2 mod ID must be unique across inputs and accepted history."
+    },
+    {
+      "id": "identity-separation",
+      "category": "authority",
+      "enforced_by": [
+        "check_pack_choices"
+      ],
+      "error_codes": [
+        "identity_collision"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins"
+      ],
+      "summary": "Pack IDs must not collide with any reviewed mod ID (including v2-only or withdrawn mod IDs)."
+    },
+    {
+      "id": "external-authority-and-origin-binding",
+      "category": "authority",
+      "enforced_by": [
+        "check_pack_choices",
+        "reviewed_mods_from_v2_history",
+        "_resolve_mod_pin",
+        "_resolve_nested_pack_pin",
+        "_resolve_accepted_nested_pack_pin",
+        "_validate_carried_forward_history_packs"
+      ],
+      "error_codes": [
+        "missing_pack_origins",
+        "unreviewed_origin",
+        "competing_origin",
+        "origin_validation_failed",
+        "member_origin_mismatch",
+        "nested_pack_origin_mismatch"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins",
+        "tests/test_pack_choices.py::NoDriftHistoryBridgeAndLegacyTests::test_bridges_v2_normalized_history_and_rejects_withdrawn_or_unapproved_origins",
+        "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_check_pack_choices_cli_v2_history_outputs_authority_gating_drift_and_aliasing",
+        "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_validate_and_build_index_pack_choices_refuse_drift_pin_mismatch_missing_origin_and_boundaries"
+      ],
+      "summary": "Authority comes solely from external reviewed origins and accepted history; every mod, pack, and nested pin must match its single approved HTTPS origin and pinned commit/subdir."
+    },
+    {
+      "id": "default-choice-membership",
+      "category": "consistency",
+      "enforced_by": [
+        "_parse_nested_pack",
+        "parse_accepted_choices_history"
+      ],
+      "error_codes": [
+        "invalid_default_choice"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_invalid_default_exclusions_and_mutually_exclusive_requirements"
+      ],
+      "summary": "default_choice must reference an advertised choice ID in the same pack's choices array."
+    },
+    {
+      "id": "choice-settings-declared-and-typed",
+      "category": "consistency",
+      "enforced_by": [
+        "_parse_nested_pack"
+      ],
+      "error_codes": [
+        "unknown_setting",
+        "invalid_setting_value"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_unknown_settings_type_mismatch_dynamic_keys_and_self_claims"
+      ],
+      "summary": "Every preset key must appear in allowed_settings when declared, and every choice setting override must exist in presets with the exact same Python runtime type (bool distinct from int)."
+    },
+    {
+      "id": "canonical-repository-url-port-and-netloc",
+      "category": "lexical",
+      "enforced_by": [
+        "_validate_repository_url"
+      ],
+      "error_codes": [
+        "invalid_repository"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins"
+      ],
+      "summary": "Beyond the structural URL pattern, urlparse enforces canonical netloc, port bounds 1..65535, and rejects explicit default HTTPS port 443."
+    },
+    {
+      "id": "utf8-byte-length-and-uint64-version-bounds",
+      "category": "lexical",
+      "enforced_by": [
+        "_validate_non_empty_text",
+        "_parse_authors",
+        "_parse_flat_settings",
+        "_validate_version_field"
+      ],
+      "error_codes": [
+        "value_too_long",
+        "invalid_authors",
+        "invalid_setting_value",
+        "invalid_version"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_unknown_settings_type_mismatch_dynamic_keys_and_self_claims"
+      ],
+      "summary": "JSON Schema maxLength counts Unicode code points rather than UTF-8 bytes, and regexes do not enforce unsigned 64-bit bounds on MAJOR.MINOR.PATCH components."
+    },
+    {
+      "id": "flat-mod-requires-and-features-checks",
+      "category": "consistency",
+      "enforced_by": [
+        "_parse_v2_release_requires",
+        "_validate_v2_required_features"
+      ],
+      "error_codes": [
+        "self_dependency",
+        "duplicate_entry",
+        "invalid_range",
+        "invalid_required_feature",
+        "unsupported_required_feature"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_nested_pack_choices_enforces_ranged_requires_required_features_and_member_cycles"
+      ],
+      "summary": "Mod requires lists reject self-dependencies, duplicate targets across bare/ranged forms, and malformed ranges; required_features rejects duplicates and unsupported feature IDs."
+    },
+    {
+      "id": "nested-graph-expansion-and-bounds",
+      "category": "graph",
+      "enforced_by": [
+        "_expand_pack_choice",
+        "_resolve_nested_pack_pin",
+        "_resolve_accepted_nested_pack_pin",
+        "_resolve_pack_all_choices",
+        "_cross_check_resolved_nested_graphs"
+      ],
+      "error_codes": [
+        "expansion_depth_exceeded",
+        "expansion_limit_exceeded",
+        "empty_combination",
+        "unresolved_nested_pack",
+        "unknown_nested_choice",
+        "conflicting_nested_pack",
+        "pack_cycle"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::JuniperSharedDependencyTests::test_nested_pack_explicit_choice_pin_resolves_selected_branch",
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_self_cycle_two_cycle_and_three_cycle_with_combination_and_refs",
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_unresolved_member_nested_pack_and_mod_requires",
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_enforces_expansion_depth_resolved_member_and_choice_bounds"
+      ],
+      "summary": "Expanding every advertised choice enforces max depth 8, max 256 pin visits, non-empty resolved member list, acyclic pack graphs, exact nested release/choice existence, and no conflicting nested pins for the same pack ID."
+    },
+    {
+      "id": "shared-member-resolution-and-order",
+      "category": "graph",
+      "enforced_by": [
+        "_resolve_mod_pin",
+        "_validate_carried_forward_history_packs",
+        "_cross_check_resolved_nested_graphs"
+      ],
+      "error_codes": [
+        "unknown_member",
+        "unknown_member_version",
+        "member_digest_mismatch",
+        "withdrawn_member_release",
+        "unrepresentable_pack_member",
+        "shared_member_conflict"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::JuniperSharedDependencyTests::test_diamond_shared_dependency_deduplicates_without_losing_declared_order",
+        "tests/test_pack_choices.py::JuniperSharedDependencyTests::test_diamond_dedup_preserves_non_first_declared_position_of_shared_member",
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_conflicting_shared_source_pins_and_competing_origins",
+        "tests/test_pack_choices.py::NoDriftHistoryBridgeAndLegacyTests::test_bridges_v2_normalized_history_and_rejects_withdrawn_or_unapproved_origins"
+      ],
+      "summary": "Shared dependencies across nested packs must match an active, representable reviewed mod release and digest identically, deduplicating to a single entry in first-declared order."
+    },
+    {
+      "id": "mod-dependency-closure-and-cycles",
+      "category": "graph",
+      "enforced_by": [
+        "_validate_choice_member_dependencies"
+      ],
+      "error_codes": [
+        "unresolved_mod_dependency",
+        "incompatible_member_range",
+        "pack_member_dependency_cycle"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_unresolved_member_nested_pack_and_mod_requires",
+        "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_nested_pack_choices_enforces_ranged_requires_required_features_and_member_cycles"
+      ],
+      "summary": "Every resolved member's direct and v2 ranged dependencies must be present and version-compatible in the same choice, and the pinned mod dependency closure must be acyclic."
+    },
+    {
+      "id": "exclusions-and-mutually-exclusive-groups",
+      "category": "graph",
+      "enforced_by": [
+        "_resolve_pack_all_choices"
+      ],
+      "error_codes": [
+        "exclusion_conflict",
+        "mutually_exclusive_conflict"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::InvalidGraphAndBoundsTests::test_rejects_invalid_default_exclusions_and_mutually_exclusive_requirements"
+      ],
+      "summary": "No resolved choice may include an ID listed in any active pack/choice excludes list or two or more IDs from any mutually_exclusive group (checked across resolved mods, nested packs, and root pack ID)."
+    },
+    {
+      "id": "projected-profile-lock-settings",
+      "category": "projection",
+      "enforced_by": [
+        "_merge_effective_choice_settings",
+        "_validate_projected_setting_entry",
+        "_validate_projected_profile_settings",
+        "_parse_history_choice",
+        "_resolve_accepted_nested_pack_pin",
+        "_cross_check_resolved_nested_graphs"
+      ],
+      "error_codes": [
+        "conflicting_projected_setting",
+        "projected_setting_key_too_long",
+        "too_many_projected_settings",
+        "reserved_setting_key",
+        "orphan_nested_setting",
+        "conflicting_nested_setting"
+      ],
+      "covered_by": [
+        "tests/test_pack_lock_projection.py::PackLockProjectionTests::test_nested_qualified_key_accepts_64_bytes_and_rejects_65_bytes",
+        "tests/test_pack_lock_projection.py::PackLockProjectionTests::test_aggregate_custom_settings_accepts_127_with_empty_groups_and_rejects_128",
+        "tests/test_pack_lock_projection.py::PackLockProjectionTests::test_sibling_alternatives_have_independent_127_budgets",
+        "tests/test_pack_lock_projection.py::PackLockProjectionTests::test_reserved_profile_namespace_rejected_across_flat_choices_and_history",
+        "tests/test_pack_lock_projection.py::PackLockProjectionTests::test_projected_key_collision_rejected_on_in_memory_history_selection"
+      ],
+      "summary": "Projected profile lock settings enforce <= 127 effective custom entries per choice (reserving 1 slot for profile.kind=official out of 128), <= 64-byte qualified keys, <= 256-byte values, no profile.* prefix, no orphan nested_settings groups, and no conflicting nested setting values."
+    },
+    {
+      "id": "frozen-accepted-history-immutability",
+      "category": "history",
+      "enforced_by": [
+        "_compare_pack_against_history",
+        "_compare_choice_against_history",
+        "_compare_settings_map",
+        "_cross_check_resolved_nested_graphs"
+      ],
+      "error_codes": [
+        "history_pack_origin_changed",
+        "history_default_choice_changed",
+        "history_choice_set_changed",
+        "history_member_set_changed",
+        "history_member_order_changed",
+        "history_member_version_changed",
+        "history_member_origin_changed",
+        "history_member_digest_changed",
+        "history_nested_pin_changed",
+        "history_setting_changed",
+        "catalog_mismatch"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::FrozenAcceptedHistoryTests::test_rejects_mutating_only_nondefault_choice_setting_order_member_or_nested_pin",
+        "tests/test_pack_choices.py::NoDriftHistoryBridgeAndLegacyTests::test_newer_member_releases_and_shuffled_inputs_cause_zero_drift",
+        "tests/test_pack_choices.py::NoDriftHistoryBridgeAndLegacyTests::test_repeated_build_index_and_legacy_v1_bytes_remain_unchanged",
+        "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_validate_and_build_index_opt_in_flat_and_nested_packs_preserve_v1_v2_and_roundtrip_history"
+      ],
+      "summary": "Existing accepted pack releases are immutable across both default and non-default choices: origins, default_choice, choice IDs, resolved member sets/order/versions/origins/digests, nested_pins, settings, and nested_settings cannot drift under an existing version."
+    },
+    {
+      "id": "history-and-output-byte-budget",
+      "category": "bounds",
+      "enforced_by": [
+        "load_external_choices_history",
+        "check_pack_choices"
+      ],
+      "error_codes": [
+        "history_too_large",
+        "advisory_size_exceeded"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::FrozenAcceptedHistoryTests::test_external_history_loader_rejects_history_inside_candidate_repo"
+      ],
+      "summary": "Serialized advisory catalogs and external accepted history files must not exceed 4,194,304 UTF-8 bytes (4 MiB)."
+    },
+    {
+      "id": "strict-json-and-external-boundary",
+      "category": "boundary",
+      "enforced_by": [
+        "load_external_choices_history",
+        "parse_accepted_choices_history",
+        "reviewed_mods_from_v2_history"
+      ],
+      "error_codes": [
+        "invalid_history_file",
+        "invalid_history",
+        "invalid_v2_history",
+        "tombstone_live_locator",
+        "unsupported_source_kind",
+        "invalid_status"
+      ],
+      "covered_by": [
+        "tests/test_pack_choices.py::FrozenAcceptedHistoryTests::test_external_history_loader_rejects_history_inside_candidate_repo",
+        "tests/test_pack_choices.py::NoDriftHistoryBridgeAndLegacyTests::test_bridges_v2_normalized_history_and_rejects_withdrawn_or_unapproved_origins",
+        "tests/test_pack_choices_integration.py::PackChoicesAndV2RequirementsIntegrationTests::test_validate_and_build_index_pack_choices_refuse_drift_pin_mismatch_missing_origin_and_boundaries"
+      ],
+      "summary": "External history files must reside outside the candidate repository, parse as strict UTF-8 JSON without duplicate keys or nonstandard numbers, and v2 history bridges reject live locators on tombstones, unsupported source kinds, and invalid statuses."
+    }
+  ],
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "not": {
+        "enum": [
+          "pokemon",
+          "engine",
+          "gen3",
+          "ember"
+        ]
+      },
+      "description": "Lowercase identifier slug matching SLUG_PATTERN and excluding RESERVED_MOD_IDS."
+    },
+    "canonicalVersion": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 32,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "Strict stable MAJOR.MINOR.PATCH version with no ranges, prerelease, or build metadata. Unsigned uint64 component bounds are enforced by the checker."
+    },
+    "commitSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Exact 40-character lowercase hexadecimal Git commit SHA."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Exact 64-character lowercase hexadecimal SHA-256 digest."
+    },
+    "repositoryUrl": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 256,
+      "pattern": "^https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::[1-9][0-9]{0,4})?(?:/(?!(?:\\.\\.?)(?:/|$))[A-Za-z0-9._~-]+)+$",
+      "description": "Canonical HTTPS Git repository URL without credentials, query, fragment, trailing slash, or '.'/'..' path segments. Numeric port bounds (1..65535, excluding default 443) are enforced by _validate_repository_url."
+    },
+    "subdir": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^(?:\\.|(?!(?:.*/)?\\.\\.?(?:/|$))[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*)$",
+      "description": "Optional relative POSIX subdirectory inside the repository ('.' normalizes to root). Rejects traversal, drive letters, backslashes, and edge/empty segments."
+    },
+    "reviewedOrigin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/repositoryUrl"
+        },
+        "commit": {
+          "$ref": "#/$defs/commitSha"
+        },
+        "subdir": {
+          "$ref": "#/$defs/subdir"
+        }
+      }
+    },
+    "nonEmptyControlFreeName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?=[^\u0000-\u001f\u007f]*\\S)[^\u0000-\u001f\u007f]+$",
+      "description": "Non-blank, control-free string (max 120 UTF-8 bytes enforced by checker)."
+    },
+    "nonEmptyControlFreeDescription": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "^(?=[^\u0000-\u001f\u007f]*\\S)[^\u0000-\u001f\u007f]+$",
+      "description": "Non-blank, control-free string (max 1000 UTF-8 bytes enforced by checker)."
+    },
+    "nonEmptyControlFreeLabel": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^(?=[^\u0000-\u001f\u007f]*\\S)[^\u0000-\u001f\u007f]+$",
+      "description": "Non-blank, control-free choice label (max 120 UTF-8 bytes enforced by checker)."
+    },
+    "authors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^(?=[^\u0000-\u001f\u007f]*\\S)[^\u0000-\u001f\u007f]+$"
+      },
+      "description": "Unique non-blank, control-free author strings (max 80 UTF-8 bytes each enforced by checker)."
+    },
+    "forbiddenSettingKey": {
+      "enum": [
+        "accepted_baseline",
+        "any_of",
+        "approved",
+        "approved_origins",
+        "authority",
+        "baseline",
+        "branches",
+        "canonical",
+        "certified",
+        "combinations",
+        "conditional",
+        "dynamic",
+        "expression",
+        "expressions",
+        "groups",
+        "maintainer_approved",
+        "matrix",
+        "official",
+        "one_of",
+        "optional",
+        "optional_matrix",
+        "optional_members",
+        "options",
+        "override_origin",
+        "owner",
+        "prior_release",
+        "profiles",
+        "range",
+        "ranges",
+        "replaces",
+        "reviewed",
+        "rules",
+        "select",
+        "selectable",
+        "signed",
+        "supersedes",
+        "trust_level",
+        "trusted",
+        "variants",
+        "verified",
+        "version_range",
+        "when",
+        "wildcards"
+      ],
+      "description": "Union of CANDIDATE_AUTHORITY_KEYS (SELF_CLAIM_KEYS + approved_origins) and DYNAMIC_CHOICE_KEYS."
+    },
+    "presetKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_.-]*$",
+      "not": {
+        "$ref": "#/$defs/forbiddenSettingKey"
+      },
+      "description": "Flat setting key matching PRESET_KEY_PATTERN and excluding authority/dynamic keys."
+    },
+    "allowedSettingKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_.-]*$",
+      "not": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/forbiddenSettingKey"
+          },
+          {
+            "pattern": "^profile\\."
+          }
+        ]
+      },
+      "description": "Declared allowed_settings key; also excludes reserved 'profile.*' provenance prefix."
+    },
+    "presetValue": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": -9223372036854775808,
+          "maximum": 9223372036854775807
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^(?=[^\u0000-\u001f\u007f]*\\S)[^\u0000-\u001f\u007f]+$"
+        }
+      ],
+      "description": "Flat scalar preset value: boolean, signed 64-bit integer, or non-blank control-free string (max 120 UTF-8 bytes enforced by checker)."
+    },
+    "flatSettings": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "#/$defs/presetKey"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/presetValue"
+      }
+    },
+    "nestedSettings": {
+      "type": "object",
+      "maxProperties": 64,
+      "propertyNames": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/slug"
+          },
+          {
+            "not": {
+              "$ref": "#/$defs/forbiddenSettingKey"
+            }
+          }
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/flatSettings"
+      }
+    },
+    "approvedOriginsMap": {
+      "type": "object",
+      "maxProperties": 1024,
+      "propertyNames": {
+        "$ref": "#/$defs/slug"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/repositoryUrl"
+      }
+    },
+    "modPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "reviewed_origin",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "mod"
+        },
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "version": {
+          "$ref": "#/$defs/canonicalVersion"
+        },
+        "reviewed_origin": {
+          "$ref": "#/$defs/reviewedOrigin"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "nestedPackPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "reviewed_origin"
+      ],
+      "properties": {
+        "kind": {
+          "const": "pack"
+        },
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "version": {
+          "$ref": "#/$defs/canonicalVersion"
+        },
+        "reviewed_origin": {
+          "$ref": "#/$defs/reviewedOrigin"
+        },
+        "choice": {
+          "$ref": "#/$defs/slug"
+        }
+      }
+    },
+    "historyNestedPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "reviewed_origin",
+        "choice"
+      ],
+      "properties": {
+        "kind": {
+          "const": "pack"
+        },
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "version": {
+          "$ref": "#/$defs/canonicalVersion"
+        },
+        "reviewed_origin": {
+          "$ref": "#/$defs/reviewedOrigin"
+        },
+        "choice": {
+          "$ref": "#/$defs/slug"
+        }
+      }
+    },
+    "historyReviewedMod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "name",
+        "reviewed_origin",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "mod"
+        },
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "version": {
+          "$ref": "#/$defs/canonicalVersion"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyControlFreeName"
+        },
+        "reviewed_origin": {
+          "$ref": "#/$defs/reviewedOrigin"
+        },
+        "requires": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slug"
+          },
+          "description": "Bare mod ID slugs only; ranged requirements are rejected in flat advisory history mods[]."
+        },
+        "required_features": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Only an empty array is accepted in flat advisory history mods[]; non-empty required_features are rejected."
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "historyChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "members",
+        "settings"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyControlFreeLabel"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/modPin"
+          },
+          "description": "Resolved ordered mod pins only (never nested pack pins)."
+        },
+        "nested_pins": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/historyNestedPin"
+          }
+        },
+        "settings": {
+          "$ref": "#/$defs/flatSettings"
+        },
+        "nested_settings": {
+          "$ref": "#/$defs/nestedSettings"
+        }
+      }
+    },
+    "historyPack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "name",
+        "reviewed_origin",
+        "default_choice",
+        "choices"
+      ],
+      "properties": {
+        "kind": {
+          "const": "pack"
+        },
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "version": {
+          "$ref": "#/$defs/canonicalVersion"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyControlFreeName"
+        },
+        "reviewed_origin": {
+          "$ref": "#/$defs/reviewedOrigin"
+        },
+        "default_choice": {
+          "$ref": "#/$defs/slug"
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/historyChoice"
+          }
+        },
+        "description": {
+          "$ref": "#/$defs/nonEmptyControlFreeDescription"
+        },
+        "authors": {
+          "$ref": "#/$defs/authors"
+        }
+      }
+    },
+    "advisoryCatalogOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "format_version",
+        "provisional",
+        "mods",
+        "packs"
+      ],
+      "properties": {
+        "format": {
+          "const": "gen3-mod-hub-advisory-pack-choices"
+        },
+        "format_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "provisional": {
+          "const": true
+        },
+        "mods": {
+          "type": "array",
+          "maxItems": 1024,
+          "items": {
+            "$ref": "#/$defs/historyReviewedMod"
+          }
+        },
+        "packs": {
+          "type": "array",
+          "maxItems": 1024,
+          "items": {
+            "$ref": "#/$defs/historyPack"
+          }
+        }
+      },
+      "description": "Exact shape emitted by AdvisoryPackChoicesCatalog.to_dict() (--pack-choices-advisory-output)."
+    },
+    "acceptedHistoryOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "format_version",
+        "provisional",
+        "approved_origins",
+        "packs"
+      ],
+      "properties": {
+        "format": {
+          "const": "gen3-mod-hub-advisory-pack-choices"
+        },
+        "format_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "provisional": {
+          "const": true
+        },
+        "approved_origins": {
+          "$ref": "#/$defs/approvedOriginsMap"
+        },
+        "packs": {
+          "type": "array",
+          "maxItems": 1024,
+          "items": {
+            "$ref": "#/$defs/historyPack"
+          }
+        }
+      },
+      "description": "Exact shape emitted by AdvisoryPackChoicesCatalog.to_accepted_history_dict() (--pack-choices-history-output)."
+    },
+    "memberEntry": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/modPin"
+        },
+        {
+          "$ref": "#/$defs/nestedPackPin"
+        }
+      ]
+    },
+    "choiceDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyControlFreeLabel"
+        },
+        "members": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/memberEntry"
+          }
+        },
+        "settings": {
+          "$ref": "#/$defs/flatSettings"
+        },
+        "excludes": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slug"
+          }
+        }
+      }
+    },
+    "candidatePack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "name",
+        "reviewed_origin",
+        "members",
+        "presets"
+      ],
+      "properties": {
+        "kind": {
+          "const": "pack"
+        },
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "version": {
+          "$ref": "#/$defs/canonicalVersion"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyControlFreeName"
+        },
+        "reviewed_origin": {
+          "$ref": "#/$defs/reviewedOrigin"
+        },
+        "members": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/memberEntry"
+          }
+        },
+        "presets": {
+          "$ref": "#/$defs/flatSettings"
+        },
+        "description": {
+          "$ref": "#/$defs/nonEmptyControlFreeDescription"
+        },
+        "authors": {
+          "$ref": "#/$defs/authors"
+        },
+        "default_choice": {
+          "$ref": "#/$defs/slug"
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/choiceDefinition"
+          }
+        },
+        "excludes": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slug"
+          }
+        },
+        "mutually_exclusive": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/slug"
+            }
+          }
+        },
+        "allowed_settings": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/allowedSettingKey"
+          }
+        }
+      },
+      "if": {
+        "required": [
+          "choices"
+        ]
+      },
+      "then": {
+        "required": [
+          "default_choice"
+        ]
+      },
+      "else": {
+        "properties": {
+          "members": {
+            "minItems": 1
+          },
+          "default_choice": {
+            "const": "default"
+          }
+        }
+      },
+      "description": "Candidate pack definition accepted by scripts/check_pack_choices.py:_parse_nested_pack (--pack-choices / --packs)."
+    },
+    "candidatePackArray": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "$ref": "#/$defs/candidatePack"
+      },
+      "description": "Root JSON array shape accepted by scripts/check_pack_choices.py:load_pack_choices_candidates_file."
+    }
+  }
+}
