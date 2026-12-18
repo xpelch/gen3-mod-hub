@@ -1908,37 +1908,34 @@ class JointHistoryOriginProjectionTests(unittest.TestCase):
             self.assertEqual(v1.read_bytes(), b"keep")
             self.assertFalse(output.exists())
 
-    def test_validate_hub_cli_accepts_external_baseline_as_direct_script(self) -> None:
+    def test_validator_entry_points_require_origins_even_with_external_baseline(self) -> None:
         repo_root = Path(__file__).resolve().parent.parent
         with tempfile.TemporaryDirectory() as outer_dir:
-            baseline_path = Path(outer_dir) / "baseline.v1.json"
-            baseline_path.write_bytes((repo_root / "dist" / "index.json").read_bytes())
+            baseline = Path(outer_dir) / "baseline.v1.json"
+            baseline.write_bytes((repo_root / "dist" / "index.json").read_bytes())
             origins = write_json(Path(outer_dir) / "origins.json", FROZEN_REPO_ORIGINS)
-            completed = subprocess.run(
-                [
-                    sys.executable,
-                    "-I",
-                    str(repo_root / "scripts" / "validate_hub.py"),
-                    "--repo-root",
-                    str(repo_root),
-                    "--baseline",
-                    str(baseline_path),
-                    "--approved-origins",
-                    str(origins),
-                ],
-                cwd=outer_dir,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            missing = subprocess.run(
-                completed.args[:-2], cwd=outer_dir, capture_output=True, text=True, timeout=30,
-            )
-            self.assertEqual(missing.returncode, 1, missing.stdout)
-            self.assertIn("missing_approved_origins", missing.stderr)
-            self.assertNotIn("Traceback", missing.stderr)
-            self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
-            self.assertIn("Hub validation passed:", completed.stdout)
+            common = ["--repo-root", str(repo_root), "--baseline", str(baseline)]
+            for invocation, cwd in (
+                (["-I", str(repo_root / "scripts" / "validate_hub.py")], outer_dir),
+                (["-m", "scripts.validate_hub"], repo_root),
+            ):
+                for approved in (False, True):
+                    with self.subTest(invocation=invocation, approved=approved):
+                        authority = ["--approved-origins", str(origins)] if approved else []
+                        result = subprocess.run(
+                            [sys.executable, "-B", *invocation, *common, *authority],
+                            cwd=cwd,
+                            capture_output=True,
+                            text=True,
+                            timeout=30,
+                        )
+                        self.assertNotIn("Traceback", result.stderr)
+                        if approved:
+                            self.assertEqual(result.returncode, 0, result.stderr)
+                            self.assertIn("Hub validation passed:", result.stdout)
+                        else:
+                            self.assertEqual(result.returncode, 1, result.stdout)
+                            self.assertIn("missing_approved_origins", result.stderr)
 
 
 if __name__ == "__main__":
