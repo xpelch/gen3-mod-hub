@@ -11,6 +11,9 @@ import sys
 from typing import TYPE_CHECKING, Literal
 from urllib.parse import urlparse
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 if TYPE_CHECKING:
     from scripts.check_pack_choices import (
         AcceptedPackChoicesHistory,

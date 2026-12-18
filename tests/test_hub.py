@@ -5,6 +5,8 @@ import io
 import json
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -1867,6 +1869,30 @@ class JointHistoryOriginProjectionTests(unittest.TestCase):
             self.assertEqual(len(built_bytes), EXPECTED_REPO_V1_BYTES_LEN)
             self.assertEqual(hashlib.sha256(built_bytes).hexdigest(), EXPECTED_REPO_V1_SHA256)
             self.assertEqual(frozen_path.read_bytes(), frozen_bytes)
+
+    def test_validate_hub_cli_accepts_external_baseline_as_direct_script(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        with tempfile.TemporaryDirectory() as outer_dir:
+            baseline_path = Path(outer_dir) / "baseline.v1.json"
+            baseline_path.write_bytes((repo_root / "dist" / "index.json").read_bytes())
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    "-I",
+                    str(repo_root / "scripts" / "validate_hub.py"),
+                    "--repo-root",
+                    str(repo_root),
+                    "--baseline",
+                    str(baseline_path),
+                ],
+                cwd=outer_dir,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stderr or completed.stdout)
+            self.assertIn("Hub validation passed:", completed.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
