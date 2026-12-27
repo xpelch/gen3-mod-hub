@@ -2,18 +2,19 @@
   "$schema": "../schemas/hub-mod.v1.schema.json",
   "schema_version": 1,
   "id": "firered-deluxe",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "FireRed Deluxe",
-  "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams.",
+  "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams. Includes Gen 4 level-up moves.",
   "authors": [
     "xpelch"
   ],
   "repository": "https://github.com/xpelch/ember-reborn-mods",
-  "commit": "5fd2ea6e1e44ae0edcdec058a33a9e32d98da1c0",
+  "commit": "6325b05df362508e3f35673dc9dc0a0f9ed60c05",
   "subdir": "mods/firered-deluxe",
   "requires": [
     "gen4-mechanics",
-    "gen4-crossgen-evos"
+    "gen4-crossgen-evos",
+    "gen4-learnsets"
   ],
   "engine_min": "0.1.0",
   "tags": [
@@ -23,5 +24,5 @@
     "firered",
     "gen4"
   ],
-  "sha256": "92e05a99342af833f91ea9d31d58f29b14bd644ac2fa4cdc1685263844314c79"
+  "sha256": "4aa6c3330f22823416bcd912fdc717262a7d46726a3c6b88041bbd832816b6a5"
 }
