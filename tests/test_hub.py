@@ -26,7 +26,7 @@ LANTERN_SHA256_100 = "a" * 64
 LANTERN_SHA256_110 = "b" * 64
 LANTERN_SHA256_120 = "c" * 64
 EXPECTED_REPO_V1_BYTES_LEN = 3525
-EXPECTED_REPO_V1_SHA256 = "2b2f7f84f43cabdf880644b1476e22c4a7629b59f9ef54f688bb19de09d8ba09"
+EXPECTED_REPO_V1_SHA256 = "1f05ac75f8a9f3b840f326359ca55ca286d893ecf14550c98b412f01ab708d8c"
 
 # Explicit test inputs independent of the proposal and comparison history.
 LANTERN_ORIGINS = {
@@ -1031,7 +1031,7 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
                 ],
                 [
                     ("firered-deluxe", ["1.1.0"]),
-                    ("gen4-crossgen-evos", ["1.1.0"]),
+                    ("gen4-crossgen-evos", ["1.2.0"]),
                     ("gen4-learnsets", ["1.0.0"]),
                     ("gen4-mechanics", ["1.1.0"]),
                 ],
