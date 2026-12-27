@@ -1,0 +1,24 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "gen4-learnsets",
+  "version": "1.0.0",
+  "name": "Gen 4 Learnsets",
+  "description": "Gen 4 level-up moves for all 386 Pokémon, from the Platinum learnsets, plus the Fairy moves of Gen 4+ Mechanics. Moves the game cannot play yet, such as Payback and Assurance, are left out.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "6325b05df362508e3f35673dc9dc0a0f9ed60c05",
+  "subdir": "mods/gen4-learnsets",
+  "requires": [
+    "gen4-mechanics"
+  ],
+  "engine_min": "0.1.0",
+  "tags": [
+    "learnsets",
+    "moves",
+    "gen4"
+  ],
+  "sha256": "313134ce3968412bc00a802922d844b6531312071a7f2d13d9d709d8749d9abd"
+}

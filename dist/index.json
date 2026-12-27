@@ -4,15 +4,16 @@
   "mods": [
     {
       "id": "firered-deluxe",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "name": "FireRed Deluxe",
-      "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams.",
+      "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams. Includes Gen 4 level-up moves.",
       "repository": "https://github.com/xpelch/ember-reborn-mods",
-      "commit": "5fd2ea6e1e44ae0edcdec058a33a9e32d98da1c0",
+      "commit": "6325b05df362508e3f35673dc9dc0a0f9ed60c05",
       "subdir": "mods/firered-deluxe",
       "requires": [
         "gen4-mechanics",
-        "gen4-crossgen-evos"
+        "gen4-crossgen-evos",
+        "gen4-learnsets"
       ],
       "engine_min": "0.1.0",
       "tags": [
@@ -22,7 +23,7 @@
         "firered",
         "gen4"
       ],
-      "sha256": "92e05a99342af833f91ea9d31d58f29b14bd644ac2fa4cdc1685263844314c79"
+      "sha256": "4aa6c3330f22823416bcd912fdc717262a7d46726a3c6b88041bbd832816b6a5"
     },
     {
       "id": "gen4-crossgen-evos",
@@ -43,6 +44,25 @@
         "cross-gen"
       ],
       "sha256": "ee216a3f14ca4dd383c4421be3e5a74282c596c777ac5a6dc4c11c2be10bb73b"
+    },
+    {
+      "id": "gen4-learnsets",
+      "version": "1.0.0",
+      "name": "Gen 4 Learnsets",
+      "description": "Gen 4 level-up moves for all 386 Pok\u00e9mon, from the Platinum learnsets, plus the Fairy moves of Gen 4+ Mechanics. Moves the game cannot play yet, such as Payback and Assurance, are left out.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "6325b05df362508e3f35673dc9dc0a0f9ed60c05",
+      "subdir": "mods/gen4-learnsets",
+      "requires": [
+        "gen4-mechanics"
+      ],
+      "engine_min": "0.1.0",
+      "tags": [
+        "learnsets",
+        "moves",
+        "gen4"
+      ],
+      "sha256": "313134ce3968412bc00a802922d844b6531312071a7f2d13d9d709d8749d9abd"
     },
     {
       "id": "gen4-mechanics",
