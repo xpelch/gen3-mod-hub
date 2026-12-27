@@ -8,8 +8,8 @@
   "authors": [
     "xpelch"
   ],
-  "repository": "https://github.com/xpelch/gen3-mods",
-  "commit": "9165696b8883ff2ae8b10e00502b1777358efad6",
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "5fd2ea6e1e44ae0edcdec058a33a9e32d98da1c0",
   "subdir": "mods/gen4-mechanics",
   "requires": [],
   "engine_min": "0.1.0",

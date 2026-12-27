@@ -8,8 +8,8 @@
   "authors": [
     "xpelch"
   ],
-  "repository": "https://github.com/xpelch/gen3-mods",
-  "commit": "25b4a9e48d3977e6b9a712a0e8048f9b7d24d10b",
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "5fd2ea6e1e44ae0edcdec058a33a9e32d98da1c0",
   "subdir": "mods/firered-deluxe",
   "requires": [
     "gen4-mechanics",

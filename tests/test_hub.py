@@ -25,15 +25,15 @@ LANTERN_COMMIT_120 = "3" * 40
 LANTERN_SHA256_100 = "a" * 64
 LANTERN_SHA256_110 = "b" * 64
 LANTERN_SHA256_120 = "c" * 64
-EXPECTED_REPO_V1_BYTES_LEN = 2709
-EXPECTED_REPO_V1_SHA256 = "b375ae71feb1724fe4f8bd1d6eebbd4fd358e8c2fa02fd65215ce15b73471bd8"
+EXPECTED_REPO_V1_BYTES_LEN = 2737
+EXPECTED_REPO_V1_SHA256 = "d20b41123ad446d3199c489986268f0597c8ca78650aaa7fb51e57e1c108b067"
 
 # Explicit test inputs independent of the proposal and comparison history.
 LANTERN_ORIGINS = {
     "lantern": {"source_kind": "git", "repository": LANTERN_REPO, "subdir": "mods/lantern"}
 }
 FROZEN_REPO_ORIGINS = {
-    name: {"source_kind": "git", "repository": "https://github.com/xpelch/gen3-mods", "subdir": f"mods/{name}"}
+    name: {"source_kind": "git", "repository": "https://github.com/xpelch/ember-reborn-mods", "subdir": f"mods/{name}"}
     for name in ("firered-deluxe", "gen4-crossgen-evos", "gen4-mechanics")
 }
 
@@ -1031,7 +1031,7 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
                 ],
                 [
                     ("firered-deluxe", ["1.0.0"]),
-                    ("gen4-crossgen-evos", ["1.0.0"]),
+                    ("gen4-crossgen-evos", ["1.1.0"]),
                     ("gen4-mechanics", ["1.1.0"]),
                 ],
             )
