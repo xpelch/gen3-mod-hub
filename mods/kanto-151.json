@@ -1,0 +1,25 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "kanto-151",
+  "version": "1.0.0",
+  "name": "Kanto 151",
+  "description": "All of the first 151 Pokémon in one save, caught or evolved. LeafGreen's Pokémon share their FireRed counterpart's zones, the other starters and fossils are very rare in the wild, and Mew can be met once in Viridian Forest.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "1ac91671cabca39d331080e6fbb4198109b7ddeb",
+  "subdir": "mods/kanto-151",
+  "requires": [
+    "gen4-learnsets"
+  ],
+  "engine_min": "0.1.0",
+  "tags": [
+    "encounters",
+    "pokedex",
+    "kanto",
+    "firered"
+  ],
+  "sha256": "d757e4690a1d1e8ea102eab42fe42db7640a90e6ae446fcbd2897c8308ee3864"
+}
