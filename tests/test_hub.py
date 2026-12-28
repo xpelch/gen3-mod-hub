@@ -25,8 +25,8 @@ LANTERN_COMMIT_120 = "3" * 40
 LANTERN_SHA256_100 = "a" * 64
 LANTERN_SHA256_110 = "b" * 64
 LANTERN_SHA256_120 = "c" * 64
-EXPECTED_REPO_V1_BYTES_LEN = 3525
-EXPECTED_REPO_V1_SHA256 = "1f05ac75f8a9f3b840f326359ca55ca286d893ecf14550c98b412f01ab708d8c"
+EXPECTED_REPO_V1_BYTES_LEN = 4274
+EXPECTED_REPO_V1_SHA256 = "8e62b12ffec7fd749a23be1287e58747b2e580a06a7f3bb0b9d86d261b97ea05"
 
 # Explicit test inputs independent of the proposal and comparison history.
 LANTERN_ORIGINS = {
@@ -34,7 +34,13 @@ LANTERN_ORIGINS = {
 }
 FROZEN_REPO_ORIGINS = {
     name: {"source_kind": "git", "repository": "https://github.com/xpelch/ember-reborn-mods", "subdir": f"mods/{name}"}
-    for name in ("firered-deluxe", "gen4-crossgen-evos", "gen4-learnsets", "gen4-mechanics")
+    for name in (
+        "firered-deluxe",
+        "gen4-crossgen-evos",
+        "gen4-learnsets",
+        "gen4-mechanics",
+        "move-relearner",
+    )
 }
 
 FROZEN_SYNTHETIC_V1_BYTES = (
@@ -1030,10 +1036,11 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
                     for mod_entry in v2_data["mods"]
                 ],
                 [
-                    ("firered-deluxe", ["1.1.0"]),
+                    ("firered-deluxe", ["1.2.0"]),
                     ("gen4-crossgen-evos", ["1.2.0"]),
                     ("gen4-learnsets", ["1.0.0"]),
-                    ("gen4-mechanics", ["1.1.0"]),
+                    ("gen4-mechanics", ["1.2.0"]),
+                    ("move-relearner", ["1.0.0"]),
                 ],
             )
             self.assertEqual(

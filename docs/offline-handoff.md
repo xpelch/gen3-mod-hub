@@ -33,8 +33,8 @@ the catalog.
 ## Prerequisites & Isolation
 
 1. Use committed LF bytes (`git -c core.autocrlf=false archive`) when comparing
-   against frozen `dist/index.json` (`3525` bytes, SHA-256
-   `1f05ac75f8a9f3b840f326359ca55ca286d893ecf14550c98b412f01ab708d8c`).
+   against frozen `dist/index.json` (`4274` bytes, SHA-256
+   `8e62b12ffec7fd749a23be1287e58747b2e580a06a7f3bb0b9d86d261b97ea05`).
 2. Keep every **external trust input** outside the candidate repository root and
    outside `mods/`:
    - External accepted baseline catalog (`--baseline`) — v1 or v2 `gen3-mod-hub-index` JSON.
