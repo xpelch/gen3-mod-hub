@@ -2,14 +2,14 @@
   "$schema": "../schemas/hub-mod.v1.schema.json",
   "schema_version": 1,
   "id": "gen4-mechanics",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Gen 4+ Mechanics",
   "description": "Reusable Gen 4+ battle mechanics and modern QoL foundation: Physical/Special split, Fairy type, modern Steel chart, 109 Gen 4+ & Fairy moves with EN/FR descriptions and declarative animations, 49 authentic Gen 4+ abilities with EN/FR descriptions, and declarative gameplay_rules QoL & modern UI cues.",
   "authors": [
     "xpelch"
   ],
   "repository": "https://github.com/xpelch/ember-reborn-mods",
-  "commit": "5fd2ea6e1e44ae0edcdec058a33a9e32d98da1c0",
+  "commit": "1be123e4d92f91304563addb9fcbadea5a686c9f",
   "subdir": "mods/gen4-mechanics",
   "requires": [],
   "engine_min": "0.1.0",
@@ -20,5 +20,5 @@
     "qol",
     "physical-special-split"
   ],
-  "sha256": "8b7ad4164f4367b86672db89c98533d1f9855286a7e21944e1b70bf07111733c"
+  "sha256": "8e52b24de85ddba62e6bea40d84fdd6f5f70972e97ef2925f5033fab58830657"
 }

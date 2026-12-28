@@ -4,16 +4,17 @@
   "mods": [
     {
       "id": "firered-deluxe",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "FireRed Deluxe",
-      "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams. Includes Gen 4 level-up moves.",
+      "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams. Includes Gen 4 level-up moves and Move Relearner.",
       "repository": "https://github.com/xpelch/ember-reborn-mods",
-      "commit": "6325b05df362508e3f35673dc9dc0a0f9ed60c05",
+      "commit": "1be123e4d92f91304563addb9fcbadea5a686c9f",
       "subdir": "mods/firered-deluxe",
       "requires": [
         "gen4-mechanics",
         "gen4-crossgen-evos",
-        "gen4-learnsets"
+        "gen4-learnsets",
+        "move-relearner"
       ],
       "engine_min": "0.1.0",
       "tags": [
@@ -23,7 +24,7 @@
         "firered",
         "gen4"
       ],
-      "sha256": "4aa6c3330f22823416bcd912fdc717262a7d46726a3c6b88041bbd832816b6a5"
+      "sha256": "fdb6edfe07984fb096a31e9d2f8c05e5119c07eb829a4d11b4395fb982825e49"
     },
     {
       "id": "gen4-crossgen-evos",
@@ -66,11 +67,11 @@
     },
     {
       "id": "gen4-mechanics",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "name": "Gen 4+ Mechanics",
       "description": "Reusable Gen 4+ battle mechanics and modern QoL foundation: Physical/Special split, Fairy type, modern Steel chart, 109 Gen 4+ & Fairy moves with EN/FR descriptions and declarative animations, 49 authentic Gen 4+ abilities with EN/FR descriptions, and declarative gameplay_rules QoL & modern UI cues.",
       "repository": "https://github.com/xpelch/ember-reborn-mods",
-      "commit": "5fd2ea6e1e44ae0edcdec058a33a9e32d98da1c0",
+      "commit": "1be123e4d92f91304563addb9fcbadea5a686c9f",
       "subdir": "mods/gen4-mechanics",
       "requires": [],
       "engine_min": "0.1.0",
@@ -81,7 +82,25 @@
         "qol",
         "physical-special-split"
       ],
-      "sha256": "8b7ad4164f4367b86672db89c98533d1f9855286a7e21944e1b70bf07111733c"
+      "sha256": "8e52b24de85ddba62e6bea40d84fdd6f5f70972e97ef2925f5033fab58830657"
+    },
+    {
+      "id": "move-relearner",
+      "version": "1.0.0",
+      "name": "Move Relearner",
+      "description": "Relearn level-up moves directly from the party menu and PC boxes, on the row below Summary. Free from the start, with no PP refills and loss confirmations for non-relearnable moves or PP Ups.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "1be123e4d92f91304563addb9fcbadea5a686c9f",
+      "subdir": "mods/move-relearner",
+      "requires": [],
+      "engine_min": "0.1.0",
+      "tags": [
+        "qol",
+        "moves",
+        "party",
+        "pc"
+      ],
+      "sha256": "f7a0177122bd64147ce84b030453b2cb669be38c29ef8b823d4a92e2aba700a0"
     }
   ]
 }
