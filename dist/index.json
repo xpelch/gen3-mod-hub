@@ -4,17 +4,18 @@
   "mods": [
     {
       "id": "firered-deluxe",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "name": "FireRed Deluxe",
-      "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams. Includes Gen 4 level-up moves and Move Relearner.",
+      "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams. Includes Gen 4 level-up moves, Move Relearner and Kanto 151.",
       "repository": "https://github.com/xpelch/ember-reborn-mods",
-      "commit": "1be123e4d92f91304563addb9fcbadea5a686c9f",
+      "commit": "1ac91671cabca39d331080e6fbb4198109b7ddeb",
       "subdir": "mods/firered-deluxe",
       "requires": [
         "gen4-mechanics",
         "gen4-crossgen-evos",
         "gen4-learnsets",
-        "move-relearner"
+        "move-relearner",
+        "kanto-151"
       ],
       "engine_min": "0.1.0",
       "tags": [
@@ -24,7 +25,7 @@
         "firered",
         "gen4"
       ],
-      "sha256": "fdb6edfe07984fb096a31e9d2f8c05e5119c07eb829a4d11b4395fb982825e49"
+      "sha256": "0eab7144ed53b06e0587093b53e6a043dcccd9273e120130a48da66297ca7207"
     },
     {
       "id": "gen4-crossgen-evos",
@@ -83,6 +84,26 @@
         "physical-special-split"
       ],
       "sha256": "8e52b24de85ddba62e6bea40d84fdd6f5f70972e97ef2925f5033fab58830657"
+    },
+    {
+      "id": "kanto-151",
+      "version": "1.0.0",
+      "name": "Kanto 151",
+      "description": "All of the first 151 Pok\u00e9mon in one save, caught or evolved. LeafGreen's Pok\u00e9mon share their FireRed counterpart's zones, the other starters and fossils are very rare in the wild, and Mew can be met once in Viridian Forest.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "1ac91671cabca39d331080e6fbb4198109b7ddeb",
+      "subdir": "mods/kanto-151",
+      "requires": [
+        "gen4-learnsets"
+      ],
+      "engine_min": "0.1.0",
+      "tags": [
+        "encounters",
+        "pokedex",
+        "kanto",
+        "firered"
+      ],
+      "sha256": "d757e4690a1d1e8ea102eab42fe42db7640a90e6ae446fcbd2897c8308ee3864"
     },
     {
       "id": "move-relearner",
