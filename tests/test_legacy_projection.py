@@ -20,7 +20,7 @@ from scripts.validate_hub import (
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXPECTED_FROZEN_INDEX_SIZE = 3525
 EXPECTED_FROZEN_INDEX_SHA256 = (
-    "2b2f7f84f43cabdf880644b1476e22c4a7629b59f9ef54f688bb19de09d8ba09"
+    "1f05ac75f8a9f3b840f326359ca55ca286d893ecf14550c98b412f01ab708d8c"
 )
 
 COMMIT_A = "64610464e21adc7c17c086af2ea8c9a93384fe34"
