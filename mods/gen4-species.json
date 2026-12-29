@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "gen4-species",
+  "version": "1.0.0",
+  "name": "Gen 4 Species",
+  "description": "The 88 other Sinnoh Pokémon, from Turtwig to Arceus, with their Gen 4 stats, moves and evolutions. This mod makes them exist; Sinnoh 107 puts them in the wild. Needs Ember Reborn v32.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
+  "subdir": "mods/gen4-species",
+  "requires": [
+    "gen4-mechanics",
+    "gen4-crossgen-evos"
+  ],
+  "engine_min": "0.1.0",
+  "tags": [
+    "species",
+    "pokedex",
+    "gen4",
+    "sinnoh"
+  ],
+  "sha256": "afb94cd34c45900efc118150642a5db244e290f36f8db6fc088942cb2304ba5d"
+}

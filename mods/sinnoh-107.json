@@ -1,0 +1,25 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "sinnoh-107",
+  "version": "1.0.0",
+  "name": "Sinnoh 107",
+  "description": "The Sinnoh Pokémon across Kanto and the Sevii Islands: all 107 in one save with FireRed Deluxe, all but 9 without. Legendary Pokémon can be met once, after the League. Needs Ember Reborn v32.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
+  "subdir": "mods/sinnoh-107",
+  "requires": [
+    "gen4-species"
+  ],
+  "engine_min": "0.1.0",
+  "tags": [
+    "encounters",
+    "pokedex",
+    "sinnoh",
+    "firered"
+  ],
+  "sha256": "5b00eba8ba2c8d69880ff73a7f0cce1e0ab4b9817f9da261b8e31c2c430b2685"
+}

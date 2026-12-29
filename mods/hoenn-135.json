@@ -1,0 +1,25 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "hoenn-135",
+  "version": "1.0.0",
+  "name": "Hoenn 135",
+  "description": "The Hoenn Pokémon across Kanto and the Sevii Islands: all 135 in one save. Legendary Pokémon can be met once, after the League. Needs Ember Reborn v32.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
+  "subdir": "mods/hoenn-135",
+  "requires": [
+    "gen4-crossgen-evos"
+  ],
+  "engine_min": "0.1.0",
+  "tags": [
+    "encounters",
+    "pokedex",
+    "hoenn",
+    "firered"
+  ],
+  "sha256": "862e96933b658be7eacf44b8ad9b7ae4e85edaf26cbe502caeefffee3e688419"
+}
