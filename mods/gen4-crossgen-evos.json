@@ -2,14 +2,14 @@
   "$schema": "../schemas/hub-mod.v1.schema.json",
   "schema_version": 1,
   "id": "gen4-crossgen-evos",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "name": "Gen 4 Cross-Gen Evolutions",
-  "description": "Adds all 19 Kanto/Johto Gen 4 cross-gen evolutions (Electivire, Magmortar, Rhyperior, Magnezone, Tangrowth, Lickilicky, Porygon-Z, Leafeon, Glaceon, Weavile, Honchkrow, Mismagius, Togekiss, Gliscor, Mamoswine, Yanmega, Ambipom, Gallade, Froslass), 11 evolution items on sale, including the Trade Box, and solo-friendly trade evolution replacements.",
+  "description": "Adds all 19 Kanto/Johto Gen 4 cross-gen evolutions (Electivire, Magmortar, Rhyperior, Magnezone, Tangrowth, Lickilicky, Porygon-Z, Leafeon, Glaceon, Weavile, Honchkrow, Mismagius, Togekiss, Gliscor, Mamoswine, Yanmega, Ambipom, Gallade, Froslass), and 11 evolution items on sale, including the Trade Box, which evolves trade Pokémon without a trade. Trades with a friend evolve them too.",
   "authors": [
     "xpelch"
   ],
   "repository": "https://github.com/xpelch/ember-reborn-mods",
-  "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
+  "commit": "edaf07a39ba31ebe17c2c564b58d3b0946ae6f3d",
   "subdir": "mods/gen4-crossgen-evos",
   "requires": [
     "gen4-mechanics"
@@ -21,5 +21,5 @@
     "gen4",
     "cross-gen"
   ],
-  "sha256": "cb7479d0ea9358974d4b425e6dec675e6b72b9e305a824b6e910a1fc9698a517"
+  "sha256": "b1a57de46a254217d5010f3d3ac975c4c95c21982e9fc64072b15c95876e8fda"
 }
