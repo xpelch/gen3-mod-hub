@@ -25,8 +25,8 @@ LANTERN_COMMIT_120 = "3" * 40
 LANTERN_SHA256_100 = "a" * 64
 LANTERN_SHA256_110 = "b" * 64
 LANTERN_SHA256_120 = "c" * 64
-EXPECTED_REPO_V1_BYTES_LEN = 5083
-EXPECTED_REPO_V1_SHA256 = "27c654a5e493633dd5caeaf9015dcc983417b616ca4382c7aca6f0aea0b0c84b"
+EXPECTED_REPO_V1_BYTES_LEN = 8234
+EXPECTED_REPO_V1_SHA256 = "d917c697778b6f571c655fcda6074692445b161362e2f39c2b524e2cc4c90a30"
 
 # Explicit test inputs independent of the proposal and comparison history.
 LANTERN_ORIGINS = {
@@ -39,8 +39,12 @@ FROZEN_REPO_ORIGINS = {
         "gen4-crossgen-evos",
         "gen4-learnsets",
         "gen4-mechanics",
+        "gen4-species",
+        "hoenn-135",
+        "johto-100",
         "kanto-151",
         "move-relearner",
+        "sinnoh-107",
     )
 }
 
@@ -1037,12 +1041,16 @@ class ReleaseHistoryAcceptanceTests(unittest.TestCase):
                     for mod_entry in v2_data["mods"]
                 ],
                 [
-                    ("firered-deluxe", ["1.3.0"]),
-                    ("gen4-crossgen-evos", ["1.2.0"]),
+                    ("firered-deluxe", ["1.4.0"]),
+                    ("gen4-crossgen-evos", ["1.3.0"]),
                     ("gen4-learnsets", ["1.0.0"]),
                     ("gen4-mechanics", ["1.2.0"]),
+                    ("gen4-species", ["1.0.0"]),
+                    ("hoenn-135", ["1.0.0"]),
+                    ("johto-100", ["1.0.0"]),
                     ("kanto-151", ["1.0.0"]),
                     ("move-relearner", ["1.0.0"]),
+                    ("sinnoh-107", ["1.0.0"]),
                 ],
             )
             self.assertEqual(

@@ -4,18 +4,22 @@
   "mods": [
     {
       "id": "firered-deluxe",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "name": "FireRed Deluxe",
-      "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams. Includes Gen 4 level-up moves, Move Relearner and Kanto 151.",
+      "description": "Complete FireRed Deluxe Gen 4+ campaign rebalance: 21 modernized TMs, evolution item Poke Marts and ground pickups, enriched Kanto & Sevii wild encounters surfacing all 19 cross-gen and Fairy lines, and 42 rebalanced Gyms, Rival, Rocket Bosses, Elite Four, and Champion Blue teams. Includes Gen 4 level-up moves, Move Relearner and all 493 Pok\u00e9mon of generations 1 to 4. Needs Ember Reborn v32.",
       "repository": "https://github.com/xpelch/ember-reborn-mods",
-      "commit": "1ac91671cabca39d331080e6fbb4198109b7ddeb",
+      "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
       "subdir": "mods/firered-deluxe",
       "requires": [
         "gen4-mechanics",
         "gen4-crossgen-evos",
+        "gen4-species",
         "gen4-learnsets",
         "move-relearner",
-        "kanto-151"
+        "kanto-151",
+        "johto-100",
+        "hoenn-135",
+        "sinnoh-107"
       ],
       "engine_min": "0.1.0",
       "tags": [
@@ -25,15 +29,15 @@
         "firered",
         "gen4"
       ],
-      "sha256": "0eab7144ed53b06e0587093b53e6a043dcccd9273e120130a48da66297ca7207"
+      "sha256": "3558b9f7f9cf24ea584fbc982f292fa683348d89efc9bc514eb65f4e6acf55e3"
     },
     {
       "id": "gen4-crossgen-evos",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "name": "Gen 4 Cross-Gen Evolutions",
-      "description": "Adds all 19 Kanto/Johto Gen 4 cross-gen evolutions (Electivire, Magmortar, Rhyperior, Magnezone, Tangrowth, Lickilicky, Porygon-Z, Leafeon, Glaceon, Weavile, Honchkrow, Mismagius, Togekiss, Gliscor, Mamoswine, Yanmega, Ambipom, Gallade, Froslass), 11 evolution items including the Trade Box, and solo-friendly trade evolution replacements.",
+      "description": "Adds all 19 Kanto/Johto Gen 4 cross-gen evolutions (Electivire, Magmortar, Rhyperior, Magnezone, Tangrowth, Lickilicky, Porygon-Z, Leafeon, Glaceon, Weavile, Honchkrow, Mismagius, Togekiss, Gliscor, Mamoswine, Yanmega, Ambipom, Gallade, Froslass), 11 evolution items on sale, including the Trade Box, and solo-friendly trade evolution replacements.",
       "repository": "https://github.com/xpelch/ember-reborn-mods",
-      "commit": "3a0917c4d3f645b9d4eb96d109d5b21a879993f4",
+      "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
       "subdir": "mods/gen4-crossgen-evos",
       "requires": [
         "gen4-mechanics"
@@ -45,7 +49,7 @@
         "gen4",
         "cross-gen"
       ],
-      "sha256": "2454ece81067b27febe38cad8b44dc6cbf818fcd652e0a83e81cdb791bfb91a7"
+      "sha256": "cb7479d0ea9358974d4b425e6dec675e6b72b9e305a824b6e910a1fc9698a517"
     },
     {
       "id": "gen4-learnsets",
@@ -86,6 +90,68 @@
       "sha256": "8e52b24de85ddba62e6bea40d84fdd6f5f70972e97ef2925f5033fab58830657"
     },
     {
+      "id": "gen4-species",
+      "version": "1.0.0",
+      "name": "Gen 4 Species",
+      "description": "The 88 other Sinnoh Pok\u00e9mon, from Turtwig to Arceus, with their Gen 4 stats, moves and evolutions. This mod makes them exist; Sinnoh 107 puts them in the wild. Needs Ember Reborn v32.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
+      "subdir": "mods/gen4-species",
+      "requires": [
+        "gen4-mechanics",
+        "gen4-crossgen-evos"
+      ],
+      "engine_min": "0.1.0",
+      "tags": [
+        "species",
+        "pokedex",
+        "gen4",
+        "sinnoh"
+      ],
+      "sha256": "afb94cd34c45900efc118150642a5db244e290f36f8db6fc088942cb2304ba5d"
+    },
+    {
+      "id": "hoenn-135",
+      "version": "1.0.0",
+      "name": "Hoenn 135",
+      "description": "The Hoenn Pok\u00e9mon across Kanto and the Sevii Islands: all 135 in one save. Legendary Pok\u00e9mon can be met once, after the League. Needs Ember Reborn v32.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
+      "subdir": "mods/hoenn-135",
+      "requires": [
+        "gen4-crossgen-evos"
+      ],
+      "engine_min": "0.1.0",
+      "tags": [
+        "encounters",
+        "pokedex",
+        "hoenn",
+        "firered"
+      ],
+      "sha256": "862e96933b658be7eacf44b8ad9b7ae4e85edaf26cbe502caeefffee3e688419"
+    },
+    {
+      "id": "johto-100",
+      "version": "1.0.0",
+      "name": "Johto 100",
+      "description": "The Johto Pok\u00e9mon across Kanto and the Sevii Islands: all 100 in one save with FireRed Deluxe, all but 3 without. Legendary Pok\u00e9mon can be met once, after the League. Needs Ember Reborn v32.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
+      "subdir": "mods/johto-100",
+      "requires": [
+        "gen4-crossgen-evos",
+        "gen4-learnsets"
+      ],
+      "engine_min": "0.1.0",
+      "tags": [
+        "encounters",
+        "pokedex",
+        "johto",
+        "firered"
+      ],
+      "sha256": "6e23461dae0dc13f7f5e0650526f2410bf2a0405b64988881ca93d39436754e9"
+    },
+    {
       "id": "kanto-151",
       "version": "1.0.0",
       "name": "Kanto 151",
@@ -122,6 +188,26 @@
         "pc"
       ],
       "sha256": "f7a0177122bd64147ce84b030453b2cb669be38c29ef8b823d4a92e2aba700a0"
+    },
+    {
+      "id": "sinnoh-107",
+      "version": "1.0.0",
+      "name": "Sinnoh 107",
+      "description": "The Sinnoh Pok\u00e9mon across Kanto and the Sevii Islands: all 107 in one save with FireRed Deluxe, all but 9 without. Legendary Pok\u00e9mon can be met once, after the League. Needs Ember Reborn v32.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
+      "subdir": "mods/sinnoh-107",
+      "requires": [
+        "gen4-species"
+      ],
+      "engine_min": "0.1.0",
+      "tags": [
+        "encounters",
+        "pokedex",
+        "sinnoh",
+        "firered"
+      ],
+      "sha256": "5b00eba8ba2c8d69880ff73a7f0cce1e0ab4b9817f9da261b8e31c2c430b2685"
     }
   ]
 }

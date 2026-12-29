@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "johto-100",
+  "version": "1.0.0",
+  "name": "Johto 100",
+  "description": "The Johto Pokémon across Kanto and the Sevii Islands: all 100 in one save with FireRed Deluxe, all but 3 without. Legendary Pokémon can be met once, after the League. Needs Ember Reborn v32.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "c75c44e40fc03534ccecd9969e29f46ebbe11f43",
+  "subdir": "mods/johto-100",
+  "requires": [
+    "gen4-crossgen-evos",
+    "gen4-learnsets"
+  ],
+  "engine_min": "0.1.0",
+  "tags": [
+    "encounters",
+    "pokedex",
+    "johto",
+    "firered"
+  ],
+  "sha256": "6e23461dae0dc13f7f5e0650526f2410bf2a0405b64988881ca93d39436754e9"
+}
