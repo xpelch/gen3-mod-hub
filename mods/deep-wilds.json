@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "deep-wilds",
+  "version": "0.1.0",
+  "name": "The Deep Wilds (Beta)",
+  "description": "Beta game mode, needs v34. An expedition into a wild zone that changes every time: keep only what you bring back alive.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+  "subdir": "mods/deep-wilds",
+  "requires": [],
+  "engine_min": "0.1.0",
+  "tags": [
+    "game-mode",
+    "beta",
+    "firered"
+  ],
+  "sha256": "a4f430f3ecc97d787894948cfeeeb3f46d5e2b843c3f03c554660214cfe0475c"
+}

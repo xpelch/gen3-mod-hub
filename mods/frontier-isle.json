@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "frontier-isle",
+  "version": "0.1.0",
+  "name": "Frontier Isle (Beta)",
+  "description": "Beta game mode, needs v34. An empty island where you build a village. A Pokémon you settle there works for you, but leaves your team.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+  "subdir": "mods/frontier-isle",
+  "requires": [],
+  "engine_min": "0.1.0",
+  "tags": [
+    "game-mode",
+    "beta",
+    "firered"
+  ],
+  "sha256": "5a904573542ecfa8cbbf6a346e17eb5bc6fd367ca79edda57f75213df8608b53"
+}

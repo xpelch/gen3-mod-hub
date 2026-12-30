@@ -3,6 +3,23 @@
   "format_version": 1,
   "mods": [
     {
+      "id": "deep-wilds",
+      "version": "0.1.0",
+      "name": "The Deep Wilds (Beta)",
+      "description": "Beta game mode, needs v34. An expedition into a wild zone that changes every time: keep only what you bring back alive.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+      "subdir": "mods/deep-wilds",
+      "requires": [],
+      "engine_min": "0.1.0",
+      "tags": [
+        "game-mode",
+        "beta",
+        "firered"
+      ],
+      "sha256": "a4f430f3ecc97d787894948cfeeeb3f46d5e2b843c3f03c554660214cfe0475c"
+    },
+    {
       "id": "firered-deluxe",
       "version": "1.4.0",
       "name": "FireRed Deluxe",
@@ -30,6 +47,23 @@
         "gen4"
       ],
       "sha256": "3558b9f7f9cf24ea584fbc982f292fa683348d89efc9bc514eb65f4e6acf55e3"
+    },
+    {
+      "id": "frontier-isle",
+      "version": "0.1.0",
+      "name": "Frontier Isle (Beta)",
+      "description": "Beta game mode, needs v34. An empty island where you build a village. A Pok\u00e9mon you settle there works for you, but leaves your team.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+      "subdir": "mods/frontier-isle",
+      "requires": [],
+      "engine_min": "0.1.0",
+      "tags": [
+        "game-mode",
+        "beta",
+        "firered"
+      ],
+      "sha256": "5a904573542ecfa8cbbf6a346e17eb5bc6fd367ca79edda57f75213df8608b53"
     },
     {
       "id": "gen4-crossgen-evos",
@@ -190,6 +224,23 @@
       "sha256": "f7a0177122bd64147ce84b030453b2cb669be38c29ef8b823d4a92e2aba700a0"
     },
     {
+      "id": "rocket-heist",
+      "version": "0.1.0",
+      "name": "Rocket Heist (Beta)",
+      "description": "Beta game mode, needs v34. You are in Team Rocket: visit a city by day, pick your crew, break in at night, get out.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+      "subdir": "mods/rocket-heist",
+      "requires": [],
+      "engine_min": "0.1.0",
+      "tags": [
+        "game-mode",
+        "beta",
+        "firered"
+      ],
+      "sha256": "f753dc8b21bfb9ae3050b7e0439caea19e7e35330dee92651a946df5ee44f059"
+    },
+    {
       "id": "sinnoh-107",
       "version": "1.0.0",
       "name": "Sinnoh 107",
@@ -208,6 +259,40 @@
         "firered"
       ],
       "sha256": "5b00eba8ba2c8d69880ff73a7f0cce1e0ab4b9817f9da261b8e31c2c430b2685"
+    },
+    {
+      "id": "steal-draft",
+      "version": "0.1.0",
+      "name": "Steal Draft (Beta)",
+      "description": "Beta game mode, needs v34. A tournament with no catching: after each win you steal a Pok\u00e9mon from the loser, and so does your rival.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+      "subdir": "mods/steal-draft",
+      "requires": [],
+      "engine_min": "0.1.0",
+      "tags": [
+        "game-mode",
+        "beta",
+        "firered"
+      ],
+      "sha256": "b1fd374c7a79411f4d4295385c193712205b50f3c7f98a04618c72365e7cef73"
+    },
+    {
+      "id": "the-prey",
+      "version": "0.1.0",
+      "name": "The Prey (Beta)",
+      "description": "Beta game mode, needs v34. Entei hunts you across Kanto. Learn its habits, lay traps, turn the hunt around.",
+      "repository": "https://github.com/xpelch/ember-reborn-mods",
+      "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+      "subdir": "mods/the-prey",
+      "requires": [],
+      "engine_min": "0.1.0",
+      "tags": [
+        "game-mode",
+        "beta",
+        "firered"
+      ],
+      "sha256": "5e1486df0d727a7f8993d999e29245a7f1d8f127bf36b1538f24c98689b63b6d"
     }
   ]
 }
