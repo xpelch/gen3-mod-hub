@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "rocket-heist",
+  "version": "0.1.0",
+  "name": "Rocket Heist (Beta)",
+  "description": "Beta game mode, needs v34. You are in Team Rocket: visit a city by day, pick your crew, break in at night, get out.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+  "subdir": "mods/rocket-heist",
+  "requires": [],
+  "engine_min": "0.1.0",
+  "tags": [
+    "game-mode",
+    "beta",
+    "firered"
+  ],
+  "sha256": "f753dc8b21bfb9ae3050b7e0439caea19e7e35330dee92651a946df5ee44f059"
+}

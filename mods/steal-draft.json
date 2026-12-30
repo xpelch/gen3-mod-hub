@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "steal-draft",
+  "version": "0.1.0",
+  "name": "Steal Draft (Beta)",
+  "description": "Beta game mode, needs v34. A tournament with no catching: after each win you steal a Pokémon from the loser, and so does your rival.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+  "subdir": "mods/steal-draft",
+  "requires": [],
+  "engine_min": "0.1.0",
+  "tags": [
+    "game-mode",
+    "beta",
+    "firered"
+  ],
+  "sha256": "b1fd374c7a79411f4d4295385c193712205b50f3c7f98a04618c72365e7cef73"
+}

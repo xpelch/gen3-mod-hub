@@ -1,0 +1,22 @@
+{
+  "$schema": "../schemas/hub-mod.v1.schema.json",
+  "schema_version": 1,
+  "id": "the-prey",
+  "version": "0.1.0",
+  "name": "The Prey (Beta)",
+  "description": "Beta game mode, needs v34. Entei hunts you across Kanto. Learn its habits, lay traps, turn the hunt around.",
+  "authors": [
+    "xpelch"
+  ],
+  "repository": "https://github.com/xpelch/ember-reborn-mods",
+  "commit": "c0d0c5d85d6fc1d06bb06281bda0cfa7e99a9629",
+  "subdir": "mods/the-prey",
+  "requires": [],
+  "engine_min": "0.1.0",
+  "tags": [
+    "game-mode",
+    "beta",
+    "firered"
+  ],
+  "sha256": "5e1486df0d727a7f8993d999e29245a7f1d8f127bf36b1538f24c98689b63b6d"
+}
